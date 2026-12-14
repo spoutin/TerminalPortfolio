@@ -1,0 +1,9 @@
+{
+  "name": "is-a.dev",
+  "version": "1.0.0",
+  "description": "Zsh Terminal Portfolio for Andrew Black",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
