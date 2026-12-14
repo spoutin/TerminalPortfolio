@@ -135,6 +135,13 @@ body {
   padding: 0;
   cursor: default;
   transition: opacity var(--transition-fast), filter var(--transition-fast);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.traffic-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-os-icon);
 }
 
 .traffic-btn:hover {

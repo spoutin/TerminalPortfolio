@@ -20,10 +20,6 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/*.pdf
-  Content-Type: application/pdf
-  Cache-Control: public, max-age=604800
-
 /assets/resume.pdf
   Content-Type: application/pdf
   Cache-Control: public, max-age=604800

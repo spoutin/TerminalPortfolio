@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TerminalApp, formatOutputHtml } from '../public/app.js';
-import { portfolioData } from '../src/data.js';
+import { portfolioData } from '../public/src/data.js';
 
 // Minimal DOM mock environment for pure Node testing
 function createMockElement(tagName = 'div', attributes = {}) {
@@ -664,8 +664,8 @@ test('Terminal window click focuses cli-input', () => {
 
 test('Traffic lights: close clears output and zoom toggles maximized class', () => {
   const dom = createMockTerminalDOM();
-  const closeBtn = createMockElement('span', { className: 'traffic-btn btn-close' });
-  const zoomBtn = createMockElement('span', { className: 'traffic-btn btn-zoom' });
+  const closeBtn = createMockElement('button', { className: 'traffic-btn btn-close' });
+  const zoomBtn = createMockElement('button', { className: 'traffic-btn btn-zoom' });
   dom.terminalWindow.appendChild(closeBtn);
   dom.terminalWindow.appendChild(zoomBtn);
 

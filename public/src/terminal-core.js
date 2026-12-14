@@ -112,7 +112,7 @@ export class TerminalCore {
     const trimmedLeading = currentInput.slice(leadingSpaces.length);
 
     const commands = [
-      'cat', 'clear', 'contact', 'date', 'dir', 'download',
+      'cat', 'clear', 'cls', 'contact', 'date', 'dir', 'download',
       'education', 'email', 'exit', 'experience', 'gh', 'github',
       'help', 'history', 'ls', 'projects', 'resume', 'skills',
       'sudo', 'uptime', 'whoami'
@@ -141,7 +141,19 @@ export class TerminalCore {
       candidateList = Object.keys(this.data.files || {}).sort();
     }
 
-    const matches = candidateList.filter(item => item.startsWith(lastToken));
+    let prefix = '';
+    let searchToken = lastToken;
+    if ((cmd === 'cat' || cmd === 'ls' || cmd === 'dir') && (lastToken.startsWith('./') || lastToken.startsWith('~/'))) {
+      const match = lastToken.match(/^(\.\/|~\/)+/);
+      if (match) {
+        prefix = match[0];
+        searchToken = lastToken.slice(prefix.length);
+      }
+    }
+
+    const matches = candidateList
+      .filter(item => item.startsWith(searchToken))
+      .map(item => prefix + item);
 
     return {
       completed: matches.length === 1 ? leadingSpaces + beforeLast + matches[0] : currentInput,
@@ -190,8 +202,12 @@ export class TerminalCore {
         const isDetailed = flags.some(f => f.includes('l'));
         const target = targetArgs[0];
 
-        if (target && target !== '.' && target !== './' && target !== '~') {
-          const cleanTarget = target.replace(/\/$/, '');
+        // Sanitize leading ./ and ~/ and trailing /
+        const cleanTarget = target
+          ? target.replace(/^(\.\/|~\/)+/, '').replace(/\/+$/, '')
+          : '';
+
+        if (target && target !== '.' && target !== '~' && cleanTarget !== '') {
           const fileEntry = this.data.files ? this.data.files[cleanTarget] : null;
 
           if (!fileEntry) {
@@ -241,7 +257,7 @@ export class TerminalCore {
         }
 
         const filename = args[0];
-        const cleanName = filename.replace(/\/$/, '');
+        const cleanName = filename.replace(/^(\.\/|~\/)+/, '').replace(/\/+$/, '');
         const fileEntry = this.data.files ? this.data.files[cleanName] : null;
 
         if (!fileEntry) {
@@ -373,7 +389,7 @@ export class TerminalCore {
           '  experience  - View professional work history and leadership at Bell',
           '  education   - View education credentials and diplomas',
           '  contact     - View contact info, email, and social links (alias: email)',
-          '  clear       - Clear the terminal screen',
+          '  clear       - Clear the terminal screen (alias: cls)',
           '  history     - View terminal command history',
           '  date        - Display current date and time',
           '  uptime      - Display simulated system uptime',
@@ -385,7 +401,8 @@ export class TerminalCore {
         return { output: lines };
       }
 
-      case 'clear': {
+      case 'clear':
+      case 'cls': {
         return { output: '', action: { type: 'clear' } };
       }
 

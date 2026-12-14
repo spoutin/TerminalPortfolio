@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { portfolioData } from '../src/data.js';
+import { portfolioData } from '../public/src/data.js';
 
 test('portfolioData structure and basic fields', () => {
   assert.ok(portfolioData, 'portfolioData must be defined');

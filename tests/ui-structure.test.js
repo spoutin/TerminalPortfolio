@@ -42,9 +42,9 @@ test('UI Structure: macOS window chrome exists with traffic lights and title bar
   const html = fs.readFileSync(indexPath, 'utf-8');
 
   assert.match(html, /id=["']terminal-window["']/i, 'must contain #terminal-window');
-  assert.match(html, /class=["'][^"']*\bbtn-close\b[^"']*["']/i, 'must contain .btn-close');
-  assert.match(html, /class=["'][^"']*\bbtn-minimize\b[^"']*["']/i, 'must contain .btn-minimize');
-  assert.match(html, /class=["'][^"']*\bbtn-zoom\b[^"']*["']/i, 'must contain .btn-zoom');
+  assert.match(html, /<button[^>]*class=["'][^"']*\bbtn-close\b[^"']*["']/i, 'must contain button.btn-close');
+  assert.match(html, /<button[^>]*class=["'][^"']*\bbtn-minimize\b[^"']*["']/i, 'must contain button.btn-minimize');
+  assert.match(html, /<button[^>]*class=["'][^"']*\bbtn-zoom\b[^"']*["']/i, 'must contain button.btn-zoom');
   assert.match(html, /ablack@macbook:\s*~\s*\(zsh\)/i, 'must contain window title "ablack@macbook: ~ (zsh)"');
 });
 

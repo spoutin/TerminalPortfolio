@@ -118,10 +118,10 @@ The test suite validates:
 │   ├── app.js          # Browser DOM adapter and event handlers
 │   ├── assets/         # Static assets (resume.pdf, icons)
 │   ├── index.html      # Terminal markup, prompt layout, and mobile chips
+│   ├── src/            # Core logic (ES modules shared with browser & node tests)
+│   │   ├── data.js     # Portfolio content and virtual filesystem
+│   │   └── terminal-core.js # Pure command interpreter, history, and autocomplete
 │   └── style.css       # macOS dark theme, Powerlevel10k styling, animations
-├── src/                # Core logic (ES modules shared with node tests)
-│   ├── data.js         # Portfolio content and virtual filesystem
-│   └── terminal-core.js# Pure command interpreter, history, and autocomplete
 ├── tests/              # Native node:test unit, DOM integration, and smoke tests
 ├── package.json        # Project metadata and test scripts
 └── README.md           # Documentation and deployment instructions

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TerminalCore } from '../src/terminal-core.js';
-import { portfolioData } from '../src/data.js';
+import { TerminalCore } from '../public/src/terminal-core.js';
+import { portfolioData } from '../public/src/data.js';
 
 test('TerminalCore initialization and getPromptInfo', () => {
   const core = new TerminalCore();
@@ -253,6 +253,98 @@ test('clear command execution', () => {
   assert.deepEqual(res.action, { type: 'clear' });
 });
 
+test('cls command alias for clear in execute and complete', () => {
+  const core = new TerminalCore();
+  const res = core.execute('cls');
+
+  assert.ok(!res.error);
+  assert.deepEqual(res.action, { type: 'clear' });
+  assert.equal(res.output, '');
+
+  // Autocompletion includes cls
+  const comp = core.complete('cl');
+  assert.deepEqual(comp.matches, ['clear', 'cls']);
+
+  const compCls = core.complete('cls');
+  assert.equal(compCls.completed, 'cls');
+  assert.deepEqual(compCls.matches, ['cls']);
+});
+
+test('ls and cat path normalization with ./ and ~/', () => {
+  const core = new TerminalCore();
+
+  // cat with ./ and ~/
+  const resCatRelative = core.execute('cat ./skills.txt');
+  assert.ok(!resCatRelative.error);
+  assert.ok(resCatRelative.output.includes('TECHNICAL SKILLS'));
+
+  const resCatHome = core.execute('cat ~/skills.txt');
+  assert.ok(!resCatHome.error);
+  assert.ok(resCatHome.output.includes('TECHNICAL SKILLS'));
+
+  // cat pdf with ./ and ~/
+  const resPdfRel = core.execute('cat ./resume.pdf');
+  assert.ok(!resPdfRel.error);
+  assert.deepEqual(resPdfRel.action, { type: 'download', payload: 'assets/resume.pdf' });
+
+  const resPdfHome = core.execute('cat ~/resume.pdf');
+  assert.ok(!resPdfHome.error);
+  assert.deepEqual(resPdfHome.action, { type: 'download', payload: 'assets/resume.pdf' });
+
+  // cat dir with ./ and ~/
+  const resCatDirRel = core.execute('cat ./projects');
+  assert.equal(resCatDirRel.error, true);
+  assert.equal(resCatDirRel.output, 'cat: ./projects: Is a directory');
+
+  const resCatDirHome = core.execute('cat ~/projects');
+  assert.equal(resCatDirHome.error, true);
+  assert.equal(resCatDirHome.output, 'cat: ~/projects: Is a directory');
+
+  // cat missing with ./ and ~/
+  const resCatMissingRel = core.execute('cat ./missing.txt');
+  assert.equal(resCatMissingRel.error, true);
+  assert.equal(resCatMissingRel.output, 'cat: ./missing.txt: No such file or directory');
+
+  const resCatMissingHome = core.execute('cat ~/missing.txt');
+  assert.equal(resCatMissingHome.error, true);
+  assert.equal(resCatMissingHome.output, 'cat: ~/missing.txt: No such file or directory');
+
+  // ls with ./ and ~/
+  const resLsRelDir = core.execute('ls ./projects');
+  assert.ok(!resLsRelDir.error);
+  assert.ok(resLsRelDir.output.includes('LAN-Orangutan'));
+
+  const resLsHomeDir = core.execute('ls ~/projects');
+  assert.ok(!resLsHomeDir.error);
+  assert.ok(resLsHomeDir.output.includes('LAN-Orangutan'));
+
+  const resLsRelFile = core.execute('ls ./skills.txt');
+  assert.ok(!resLsRelFile.error);
+  assert.equal(resLsRelFile.output, 'skills.txt');
+
+  const resLsHomeFile = core.execute('ls ~/skills.txt');
+  assert.ok(!resLsHomeFile.error);
+  assert.equal(resLsHomeFile.output, 'skills.txt');
+
+  // ls current directory ./ and ~/
+  const resLsDotSlash = core.execute('ls ./');
+  assert.ok(!resLsDotSlash.error);
+  assert.ok(resLsDotSlash.output.includes('skills.txt'));
+
+  const resLsTildeSlash = core.execute('ls ~/');
+  assert.ok(!resLsTildeSlash.error);
+  assert.ok(resLsTildeSlash.output.includes('skills.txt'));
+
+  // ls missing with ./ and ~/
+  const resLsMissingRel = core.execute('ls ./nonexistent');
+  assert.equal(resLsMissingRel.error, true);
+  assert.equal(resLsMissingRel.output, 'ls: ./nonexistent: No such file or directory');
+
+  const resLsMissingHome = core.execute('ls ~/nonexistent');
+  assert.equal(resLsMissingHome.error, true);
+  assert.equal(resLsMissingHome.output, 'ls: ~/nonexistent: No such file or directory');
+});
+
 test('date and uptime commands', () => {
   const core = new TerminalCore();
 
@@ -329,7 +421,7 @@ test('complete: multiple command matches leaves buffer untouched and lists match
   const core = new TerminalCore();
   const res = core.complete('c');
   assert.equal(res.completed, 'c');
-  assert.deepEqual(res.matches, ['cat', 'clear', 'contact']);
+  assert.deepEqual(res.matches, ['cat', 'clear', 'cls', 'contact']);
 });
 
 test('complete: argument autocompletion completes file operand for cat and ls', () => {

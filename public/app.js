@@ -1,5 +1,5 @@
-import { TerminalCore } from '../src/terminal-core.js';
-import { portfolioData } from '../src/data.js';
+import { TerminalCore } from './src/terminal-core.js';
+import { portfolioData } from './src/data.js';
 
 /**
  * Escapes HTML characters and linkifies URLs and email addresses.

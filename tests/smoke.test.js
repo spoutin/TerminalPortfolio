@@ -183,6 +183,17 @@ test('Smoke Test: Local static HTTP server serves all assets with HTTP 200', asy
     assert.match(jsRes.headers['content-type'], /application\/javascript/i);
     assert.match(jsRes.text, /TerminalApp/);
 
+    // 4b. /src/terminal-core.js and /src/data.js should serve with 200 as real files in public
+    const coreJsRes = await request(port, '/src/terminal-core.js');
+    assert.equal(coreJsRes.statusCode, 200, 'GET /src/terminal-core.js should return 200');
+    assert.match(coreJsRes.headers['content-type'], /application\/javascript/i);
+    assert.match(coreJsRes.text, /TerminalCore/);
+
+    const dataJsRes = await request(port, '/src/data.js');
+    assert.equal(dataJsRes.statusCode, 200, 'GET /src/data.js should return 200');
+    assert.match(dataJsRes.headers['content-type'], /application\/javascript/i);
+    assert.match(dataJsRes.text, /portfolioData/);
+
     // 5. /assets/resume.pdf should serve with 200 and valid PDF header
     const pdfRes = await request(port, '/assets/resume.pdf');
     assert.equal(pdfRes.statusCode, 200, 'GET /assets/resume.pdf should return 200');
