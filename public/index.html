@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Andrew Black - Senior DevOps Engineer & Team Lead. Interactive macOS zsh terminal portfolio.">
+  <meta name="theme-color" content="#131722">
+  <title>ablack@macbook: ~ (zsh)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="terminal-window" class="terminal-window" role="region" aria-label="Terminal Window">
+    <header class="window-header">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="traffic-btn btn-close" title="Close"></span>
+        <span class="traffic-btn btn-minimize" title="Minimize"></span>
+        <span class="traffic-btn btn-zoom" title="Zoom"></span>
+      </div>
+      <div class="window-title">ablack@macbook: ~ (zsh)</div>
+      <div class="window-spacer" aria-hidden="true"></div>
+    </header>
+
+    <div id="terminal-body" class="terminal-body">
+      <div id="output-container" class="output-container" aria-live="polite"></div>
+
+      <div id="active-prompt" class="active-prompt">
+        <div class="prompt-line-1">
+          <div class="prompt-left">
+            <span class="os-icon"></span>
+            <span class="dir">~</span>
+            <span class="git-status">git:(<span class="git-branch">main</span>)</span>
+          </div>
+          <div class="prompt-right">
+            <span class="timestamp">12:00:00</span>
+          </div>
+        </div>
+
+        <div class="prompt-line-2">
+          <span class="prompt-char">❯</span>
+          <div class="input-wrapper">
+            <input
+              id="cli-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              autofocus
+              aria-label="Terminal command input"
+            />
+            <span class="cursor" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav id="quick-actions" class="quick-actions" aria-label="Quick action command chips">
+      <button type="button" class="chip-btn" data-command="whoami">whoami</button>
+      <button type="button" class="chip-btn" data-command="ls -la">ls -la</button>
+      <button type="button" class="chip-btn" data-command="projects">projects</button>
+      <button type="button" class="chip-btn" data-command="skills">skills</button>
+      <button type="button" class="chip-btn" data-command="experience">experience</button>
+      <button type="button" class="chip-btn" data-command="education">education</button>
+      <button type="button" class="chip-btn" data-command="contact">contact</button>
+      <button type="button" class="chip-btn" data-command="resume">resume</button>
+      <button type="button" class="chip-btn" data-command="help">help</button>
+      <button type="button" class="chip-btn" data-command="clear">clear</button>
+    </nav>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

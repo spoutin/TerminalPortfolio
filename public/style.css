@@ -1,0 +1,571 @@
+/* ==========================================================================
+   macOS Terminal Window & Powerlevel10k Responsive UI Styling
+   Portfolio of Andrew Black (is-a.dev)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Design Tokens & CSS Variables
+   -------------------------------------------------------------------------- */
+:root {
+  /* Color Palette: Dark macOS Theme */
+  --bg-page: #0a0e17;
+  --bg-window: #131722;
+  --bg-header: #1a1f2c;
+  --border-window: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+
+  /* Traffic Lights */
+  --traffic-close: #ff5f56;
+  --traffic-close-border: #e0443e;
+  --traffic-minimize: #ffbd2e;
+  --traffic-minimize-border: #dea123;
+  --traffic-zoom: #27c93f;
+  --traffic-zoom-border: #1aab29;
+
+  /* Typography & Syntax Highlighting */
+  --fg-default: #f3f4f6;
+  --fg-muted: #94a3b8;
+  --color-os-icon: #60a5fa;       /* Blue */
+  --color-dir: #38bdf8;           /* Cyan */
+  --color-git: #c084fc;           /* Purple / Rose */
+  --color-timestamp: #71717a;     /* Muted Gray */
+  --color-prompt-char: #4ade80;   /* Green */
+  --color-error: #ef4444;         /* Red */
+  --color-cmd: #facc15;           /* Yellow */
+  --color-pdf: #e879f9;           /* Magenta */
+  --color-link: #38bdf8;          /* Cyan link */
+
+  /* Quick Actions Chips */
+  --bg-chip: rgba(255, 255, 255, 0.06);
+  --bg-chip-hover: rgba(255, 255, 255, 0.12);
+  --bg-chip-active: rgba(74, 222, 128, 0.18);
+  --border-chip: rgba(255, 255, 255, 0.12);
+  --border-chip-hover: rgba(255, 255, 255, 0.24);
+
+  /* Fonts */
+  --font-mono: 'JetBrains Mono', -apple-system, BlinkMacSystemFont, 'SF Mono',
+    Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* Sizing & Transitions */
+  --window-radius: 12px;
+  --header-height: 42px;
+  --transition-fast: 0.15s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Reset & Base Styles
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  background-color: var(--bg-page);
+  color: var(--fg-default);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   macOS Terminal Window Chrome
+   -------------------------------------------------------------------------- */
+.terminal-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 980px;
+  height: 85vh;
+  max-height: 860px;
+  min-height: 420px;
+  background-color: var(--bg-window);
+  border-radius: var(--window-radius);
+  border: 1px solid var(--border-window);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 10px 30px -5px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Title Bar / Header */
+.window-header {
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 16px;
+  background-color: var(--bg-header);
+  border-bottom: 1px solid var(--border-window);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* macOS Traffic Light Buttons */
+.traffic-lights {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.traffic-btn {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  padding: 0;
+  cursor: default;
+  transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+.traffic-btn:hover {
+  filter: brightness(1.15);
+}
+
+.btn-close {
+  background-color: var(--traffic-close);
+  border: 1px solid var(--traffic-close-border);
+}
+
+.btn-minimize {
+  background-color: var(--traffic-minimize);
+  border: 1px solid var(--traffic-minimize-border);
+}
+
+.btn-zoom {
+  background-color: var(--traffic-zoom);
+  border: 1px solid var(--traffic-zoom-border);
+}
+
+/* Window Title */
+.window-title {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.window-spacer {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Terminal Body & Output Container
+   -------------------------------------------------------------------------- */
+.terminal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg-window);
+  cursor: text;
+}
+
+.output-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.output-container:empty {
+  display: none;
+}
+
+/* Text formatting inside output */
+.terminal-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+.output-banner {
+  color: var(--fg-muted);
+  margin-bottom: 12px;
+}
+
+.output-block {
+  margin-bottom: 8px;
+}
+
+.output-block a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+}
+
+.output-block a:hover {
+  color: #7dd3fc;
+}
+
+/* --------------------------------------------------------------------------
+   Powerlevel10k Lean 2-Line Prompt Styling
+   -------------------------------------------------------------------------- */
+.active-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+/* Line 1: OS icon, Directory, Git status, Timestamp */
+.prompt-line-1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+}
+
+.prompt-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prompt-right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.os-icon {
+  color: var(--color-os-icon);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.dir {
+  color: var(--color-dir);
+  font-weight: 600;
+}
+
+.git-status {
+  color: var(--color-git);
+  font-weight: 500;
+}
+
+.git-branch {
+  color: var(--color-git);
+}
+
+.timestamp {
+  color: var(--color-timestamp);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+
+/* Line 2: Prompt character, Input, Blinking cursor */
+.prompt-line-2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  min-height: 24px;
+}
+
+.prompt-char {
+  color: var(--color-prompt-char);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.prompt-char.error {
+  color: var(--color-error);
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+#cli-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fg-default);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 0;
+  margin: 0;
+  caret-color: var(--color-prompt-char);
+}
+
+#cli-input::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: #ffffff;
+}
+
+/* Custom Blinking Block Cursor */
+.cursor {
+  display: none; /* Hidden by default when native caret is active, can be toggled via JS */
+  width: 8px;
+  height: 1.15em;
+  background-color: var(--color-prompt-char);
+  margin-left: 1px;
+  vertical-align: middle;
+  animation: cursor-blink 1.06s steps(1) infinite;
+}
+
+.input-wrapper.custom-cursor .cursor {
+  display: inline-block;
+}
+
+@keyframes cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Syntax Highlighting Classes
+   -------------------------------------------------------------------------- */
+.text-cyan,
+.cyan {
+  color: var(--color-dir);
+}
+
+.text-green,
+.green,
+.prompt-success {
+  color: var(--color-prompt-char);
+}
+
+.text-red,
+.red,
+.error,
+.text-error {
+  color: var(--color-error);
+}
+
+.text-yellow,
+.yellow,
+.cmd,
+.text-cmd {
+  color: var(--color-cmd);
+}
+
+.text-magenta,
+.magenta,
+.pdf,
+.text-pdf {
+  color: var(--color-pdf);
+}
+
+.text-muted,
+.muted,
+.dim {
+  color: var(--fg-muted);
+}
+
+.text-blue,
+.blue {
+  color: var(--color-os-icon);
+}
+
+.bold {
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Quick Action Chips Toolbar
+   -------------------------------------------------------------------------- */
+.quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--bg-header);
+  border-top: 1px solid var(--border-window);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+}
+
+.quick-actions::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-chip);
+  border: 1px solid var(--border-chip);
+  border-radius: 9999px;
+  padding: 5px 12px;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform 0.1s ease;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip-btn:hover {
+  background-color: var(--bg-chip-hover);
+  border-color: var(--border-chip-hover);
+  color: #ffffff;
+}
+
+.chip-btn:active {
+  background-color: var(--bg-chip-active);
+  border-color: var(--color-prompt-char);
+  color: var(--color-prompt-char);
+  transform: scale(0.96);
+}
+
+.chip-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-prompt-char);
+}
+
+/* --------------------------------------------------------------------------
+   Custom Scrollbar Styling
+   -------------------------------------------------------------------------- */
+/* Modern standard scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+/* WebKit-based scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Design & Mobile Adjustments
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  body {
+    padding: 0;
+  }
+
+  .terminal-window {
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    border-radius: 0;
+    border: none;
+  }
+
+  .window-header {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .terminal-body {
+    padding: 14px 14px;
+  }
+
+  .prompt-line-1 {
+    font-size: 12px;
+  }
+
+  .chip-btn {
+    padding: 7px 14px; /* Larger tap targets for touch */
+    font-size: 12px;
+  }
+
+  /* Prevent automatic iOS zoom on input focus while keeping crisp font */
+  #cli-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .window-header {
+    grid-template-columns: 60px 1fr 60px;
+  }
+
+  .window-title {
+    font-size: 12px;
+  }
+
+  .prompt-line-1 {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .prompt-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .timestamp {
+    font-size: 11px;
+  }
+
+  .quick-actions {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+}
