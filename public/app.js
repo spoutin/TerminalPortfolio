@@ -1,0 +1,519 @@
+import { TerminalCore } from '../src/terminal-core.js';
+import { portfolioData } from '../src/data.js';
+
+/**
+ * Escapes HTML characters and linkifies URLs and email addresses.
+ * @param {string} text
+ * @returns {string}
+ */
+export function formatOutputHtml(text) {
+  if (!text) return '';
+
+  const escaped = String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  // Linkify URLs: https?://...
+  const linkifiedUrls = escaped.replace(
+    /(https?:\/\/[^\s<>&"']+[^\s<>&"'.,:;()])/g,
+    '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+
+  // Linkify email addresses: user@domain.tld
+  const linkifiedEmails = linkifiedUrls.replace(
+    /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+    '<a href="mailto:$1">$1</a>'
+  );
+
+  return linkifiedEmails;
+}
+
+/**
+ * Format a Date object for the terminal login banner.
+ * Example: "Mon Dec 14 2026 12:00:00"
+ * @param {Date} date
+ * @returns {string}
+ */
+export function formatLoginDate(date = new Date()) {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const dayName = days[date.getDay()];
+  const monthName = months[date.getMonth()];
+  const day = String(date.getDate()).padStart(2, '0');
+  const year = date.getFullYear();
+
+  const time = [
+    String(date.getHours()).padStart(2, '0'),
+    String(date.getMinutes()).padStart(2, '0'),
+    String(date.getSeconds()).padStart(2, '0')
+  ].join(':');
+
+  return `${dayName} ${monthName} ${day} ${year} ${time}`;
+}
+
+export class TerminalApp {
+  constructor(options = {}) {
+    this.options = options;
+    this.document = options.document || (typeof document !== 'undefined' ? document : null);
+    this.window = options.window || (typeof window !== 'undefined' ? window : null);
+    this.onAction = options.onAction || null;
+
+    const data = options.data || portfolioData;
+    this.core = options.core || new TerminalCore(data);
+
+    this.terminalWindow = options.terminalWindow || this.getElement('terminal-window');
+    this.terminalBody = options.terminalBody || this.getElement('terminal-body');
+    this.outputContainer = options.outputContainer || this.getElement('output-container');
+    this.activePrompt = options.activePrompt || this.getElement('active-prompt');
+    this.cliInput = options.cliInput || this.getElement('cli-input');
+    this.quickActions = options.quickActions || this.getElement('quick-actions');
+
+    this.promptChar = options.promptChar || (this.activePrompt?.querySelector?.('.prompt-char') || null);
+    this.timestamp = options.timestamp || (this.activePrompt?.querySelector?.('.timestamp') || null);
+  }
+
+  getElement(id) {
+    return this.document?.getElementById ? this.document.getElementById(id) : null;
+  }
+
+  init() {
+    this.updateTimestamp();
+    this.bindEvents();
+    this.renderInitialBanner();
+    this.autoRunWhoami();
+    this.focusInput();
+    this.scrollToBottom();
+  }
+
+  bindEvents() {
+    if (this.cliInput) {
+      this.cliInput.addEventListener('keydown', (e) => this.handleKeydown(e));
+    }
+
+    if (this.terminalWindow) {
+      this.terminalWindow.addEventListener('click', (e) => this.handleWindowClick(e));
+    }
+
+    if (this.quickActions) {
+      const chips = this.quickActions.querySelectorAll?.('.chip-btn') || [];
+      for (const chip of chips) {
+        chip.addEventListener('click', (e) => {
+          e.preventDefault?.();
+          const cmd = chip.dataset?.command || chip.getAttribute?.('data-command') || chip.textContent.trim();
+          if (cmd) {
+            this.handleChipClick(cmd);
+          }
+        });
+      }
+    }
+
+    // Window controls
+    const closeBtn = this.terminalWindow?.querySelector?.('.btn-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.preventDefault?.();
+        this.clearOutput();
+      });
+    }
+
+    const zoomBtn = this.terminalWindow?.querySelector?.('.btn-zoom');
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', (e) => {
+        e.preventDefault?.();
+        this.terminalWindow.classList?.toggle?.('maximized');
+      });
+    }
+  }
+
+  updateTimestamp() {
+    if (!this.timestamp) return;
+    const info = this.core.getPromptInfo();
+    this.timestamp.textContent = info.time;
+  }
+
+  setPromptCharError(isError) {
+    if (!this.promptChar) return;
+    if (isError) {
+      this.promptChar.classList?.add('error');
+    } else {
+      this.promptChar.classList?.remove('error');
+    }
+  }
+
+  focusInput() {
+    if (this.cliInput && typeof this.cliInput.focus === 'function') {
+      this.cliInput.focus();
+    }
+  }
+
+  scrollToBottom() {
+    if (this.terminalBody) {
+      this.terminalBody.scrollTop = this.terminalBody.scrollHeight;
+    }
+  }
+
+  renderInitialBanner() {
+    if (!this.outputContainer || !this.document) return;
+
+    const banner = this.document.createElement('div');
+    banner.className = 'output-banner terminal-line';
+
+    const loginDate = formatLoginDate(new Date());
+    const bannerLines = [
+      `Last login: ${loginDate} on ttys001`,
+      `Welcome to Andrew Black's terminal portfolio.`,
+      `Type 'help' or 'ls' to explore, or 'resume' to view PDF.`
+    ];
+
+    banner.textContent = bannerLines.join('\n');
+    this.outputContainer.appendChild(banner);
+  }
+
+  autoRunWhoami() {
+    this.executeCommand('whoami');
+  }
+
+  executeCommand(input) {
+    const rawInput = typeof input === 'string' ? input : '';
+    const trimmed = rawInput.trim();
+
+    // 1. Empty or whitespace command
+    if (trimmed === '') {
+      this.handleEmptyEnter();
+      return;
+    }
+
+    // Capture prompt info at execution moment
+    const promptInfo = this.core.getPromptInfo();
+
+    // Execute via TerminalCore
+    const result = this.core.execute(trimmed);
+
+    // If result action is clear
+    if (result?.action?.type === 'clear') {
+      this.clearOutput();
+      this.setPromptCharError(false);
+      this.updateTimestamp();
+      if (this.cliInput) this.cliInput.value = '';
+      this.scrollToBottom();
+      return;
+    }
+
+    // Create entry block
+    this.appendExecutedCommandBlock({
+      promptInfo,
+      commandText: trimmed,
+      output: result?.output || '',
+      isError: Boolean(result?.error)
+    });
+
+    // Handle any extra actions (e.g. download)
+    if (result?.action) {
+      this.handleAction(result.action);
+    }
+
+    // Update active prompt state
+    this.setPromptCharError(Boolean(result?.error));
+    this.updateTimestamp();
+
+    if (this.cliInput) {
+      this.cliInput.value = '';
+    }
+
+    this.scrollToBottom();
+  }
+
+  handleEmptyEnter() {
+    const promptInfo = this.core.getPromptInfo();
+
+    this.appendExecutedCommandBlock({
+      promptInfo,
+      commandText: '',
+      output: '',
+      isError: false
+    });
+
+    this.setPromptCharError(false);
+    this.updateTimestamp();
+
+    if (this.cliInput) {
+      this.cliInput.value = '';
+    }
+
+    this.scrollToBottom();
+  }
+
+  appendExecutedCommandBlock({ promptInfo, commandText, output, isError }) {
+    if (!this.outputContainer || !this.document) return;
+
+    const block = this.document.createElement('div');
+    block.className = 'command-entry';
+
+    // Prompt Line 1
+    const p1 = this.document.createElement('div');
+    p1.className = 'prompt-line-1';
+
+    const pLeft = this.document.createElement('div');
+    pLeft.className = 'prompt-left';
+
+    const osIcon = this.document.createElement('span');
+    osIcon.className = 'os-icon';
+    osIcon.textContent = '';
+
+    const dirSpan = this.document.createElement('span');
+    dirSpan.className = 'dir';
+    dirSpan.textContent = promptInfo.cwd || '~';
+
+    const gitStatus = this.document.createElement('span');
+    gitStatus.className = 'git-status';
+    gitStatus.textContent = `git:(${promptInfo.branch || 'main'})`;
+
+    pLeft.appendChild(osIcon);
+    pLeft.appendChild(dirSpan);
+    pLeft.appendChild(gitStatus);
+
+    const pRight = this.document.createElement('div');
+    pRight.className = 'prompt-right';
+
+    const timeSpan = this.document.createElement('span');
+    timeSpan.className = 'timestamp';
+    timeSpan.textContent = promptInfo.time;
+
+    pRight.appendChild(timeSpan);
+    p1.appendChild(pLeft);
+    p1.appendChild(pRight);
+
+    // Prompt Line 2
+    const p2 = this.document.createElement('div');
+    p2.className = 'prompt-line-2';
+
+    const pChar = this.document.createElement('span');
+    pChar.className = isError ? 'prompt-char error' : 'prompt-char';
+    pChar.textContent = '❯';
+
+    const cmdSpan = this.document.createElement('span');
+    cmdSpan.className = 'history-cmd';
+    cmdSpan.textContent = commandText;
+
+    p2.appendChild(pChar);
+    p2.appendChild(cmdSpan);
+
+    block.appendChild(p1);
+    block.appendChild(p2);
+
+    // Output block
+    if (output) {
+      const outDiv = this.document.createElement('div');
+      outDiv.className = isError
+        ? 'output-block terminal-line text-error'
+        : 'output-block terminal-line';
+      outDiv.innerHTML = formatOutputHtml(output);
+      block.appendChild(outDiv);
+    }
+
+    this.outputContainer.appendChild(block);
+  }
+
+  handleAction(action) {
+    if (!action) return;
+
+    if (this.onAction) {
+      this.onAction(action);
+    }
+
+    if (action.type === 'download' && action.payload) {
+      const url = action.payload;
+
+      if (this.window && typeof this.window.open === 'function') {
+        try {
+          this.window.open(url, '_blank');
+        } catch (_) {}
+      }
+
+      if (this.document && typeof this.document.createElement === 'function') {
+        try {
+          const a = this.document.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', url.split('/').pop() || 'resume.pdf');
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+          if (this.document.body) {
+            this.document.body.appendChild(a);
+            if (typeof a.click === 'function') a.click();
+            if (typeof a.remove === 'function') a.remove();
+          }
+        } catch (_) {}
+      }
+    } else if (action.type === 'clear') {
+      this.clearOutput();
+    }
+  }
+
+  clearOutput() {
+    if (!this.outputContainer) return;
+    if (typeof this.outputContainer.replaceChildren === 'function') {
+      this.outputContainer.replaceChildren();
+    } else {
+      this.outputContainer.innerHTML = '';
+    }
+  }
+
+  handleKeydown(e) {
+    const key = e.key;
+
+    // Ctrl + L: Clear screen
+    if (e.ctrlKey && (key === 'l' || key === 'L')) {
+      e.preventDefault?.();
+      this.clearOutput();
+      this.updateTimestamp();
+      return;
+    }
+
+    // Ctrl + C: Cancel current input
+    if (e.ctrlKey && (key === 'c' || key === 'C')) {
+      e.preventDefault?.();
+      this.handleCancel();
+      return;
+    }
+
+    // Enter: Execute command
+    if (key === 'Enter') {
+      e.preventDefault?.();
+      const value = this.cliInput ? this.cliInput.value : '';
+      this.executeCommand(value);
+      return;
+    }
+
+    // Tab: Autocomplete
+    if (key === 'Tab') {
+      e.preventDefault?.();
+      this.handleTabCompletion();
+      return;
+    }
+
+    // ArrowUp: History previous
+    if (key === 'ArrowUp') {
+      e.preventDefault?.();
+      const current = this.cliInput ? this.cliInput.value : '';
+      const prev = this.core.historyUp(current);
+      if (this.cliInput) {
+        this.cliInput.value = prev;
+        this.setCursorToEnd();
+      }
+      return;
+    }
+
+    // ArrowDown: History next
+    if (key === 'ArrowDown') {
+      e.preventDefault?.();
+      const current = this.cliInput ? this.cliInput.value : '';
+      const next = this.core.historyDown(current);
+      if (this.cliInput) {
+        this.cliInput.value = next;
+        this.setCursorToEnd();
+      }
+      return;
+    }
+  }
+
+  handleCancel() {
+    const promptInfo = this.core.getPromptInfo();
+    const current = this.cliInput ? this.cliInput.value : '';
+
+    this.appendExecutedCommandBlock({
+      promptInfo,
+      commandText: `${current}^C`,
+      output: '',
+      isError: true
+    });
+
+    this.core.resetHistoryIndex();
+    this.setPromptCharError(true);
+    this.updateTimestamp();
+
+    if (this.cliInput) {
+      this.cliInput.value = '';
+    }
+
+    this.scrollToBottom();
+  }
+
+  handleTabCompletion() {
+    if (!this.cliInput) return;
+    const current = this.cliInput.value || '';
+    const { completed, matches } = this.core.complete(current);
+
+    if (matches.length === 1) {
+      this.cliInput.value = completed;
+      this.setCursorToEnd();
+    } else if (matches.length > 1) {
+      if (completed !== current) {
+        this.cliInput.value = completed;
+        this.setCursorToEnd();
+      }
+
+      // Display candidate suggestions in output container
+      if (this.outputContainer && this.document) {
+        const candidateDiv = this.document.createElement('div');
+        candidateDiv.className = 'output-block terminal-line text-muted';
+        candidateDiv.textContent = matches.join('    ');
+        this.outputContainer.appendChild(candidateDiv);
+        this.scrollToBottom();
+      }
+    }
+  }
+
+  setCursorToEnd() {
+    if (!this.cliInput) return;
+    const len = this.cliInput.value.length;
+    if (typeof this.cliInput.setSelectionRange === 'function') {
+      this.cliInput.setSelectionRange(len, len);
+    }
+  }
+
+  handleChipClick(command) {
+    if (!command) return;
+    if (this.cliInput) {
+      this.cliInput.value = command;
+    }
+    this.executeCommand(command);
+    this.focusInput();
+  }
+
+  handleWindowClick(e) {
+    // If user is selecting text, do not steal selection
+    if (this.window?.getSelection) {
+      const selection = this.window.getSelection();
+      if (selection && selection.toString && selection.toString().length > 0) {
+        return;
+      }
+    }
+
+    // Don't intercept clicks on buttons or links
+    const targetTag = e?.target?.tagName?.toLowerCase?.();
+    if (targetTag === 'button' || targetTag === 'a') {
+      return;
+    }
+
+    this.focusInput();
+  }
+}
+
+// Auto-initialize when loaded directly in browser environment
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const boot = () => {
+    const app = new TerminalApp();
+    app.init();
+    window.__terminalApp = app;
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+}
