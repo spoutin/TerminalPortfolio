@@ -103,6 +103,16 @@ function createMockElement(tagName = 'div', attributes = {}) {
       el.focused = false;
     },
 
+    click() {
+      el.dispatchEvent({ type: 'click' });
+    },
+
+    remove() {
+      if (el.parentNode) {
+        el.parentNode.removeChild(el);
+      }
+    },
+
     getAttribute(name) {
       if (name === 'class') return el.className;
       if (name === 'id') return el.id;
@@ -552,29 +562,62 @@ test('Ctrl+C cancels current input line and starts fresh prompt', () => {
   assert.equal(dom.promptChar.classList.contains('error'), true, 'Canceled command should set error status');
 });
 
-test('Action dispatcher triggers PDF download for resume and cat resume.pdf', () => {
+test('Action dispatcher triggers PDF download for resume and cat resume.pdf via anchor click only without window.open', () => {
   const dom = createMockTerminalDOM();
-  let downloadedUrl = null;
+  let windowOpenCalled = false;
+  const createdAnchors = [];
+
+  const originalCreateElement = dom.documentMock.createElement;
+  dom.documentMock.createElement = (tag, attrs) => {
+    const el = originalCreateElement(tag, attrs);
+    if (tag.toLowerCase() === 'a') {
+      let clicked = false;
+      const originalClick = el.click.bind(el);
+      el.click = () => {
+        clicked = true;
+        originalClick();
+      };
+      createdAnchors.push({ element: el, getClicked: () => clicked });
+    }
+    return el;
+  };
+
+  let actionPayload = null;
   const app = new TerminalApp({
     ...dom,
     document: dom.documentMock,
     window: {
       ...dom.windowMock,
-      open: (url) => { downloadedUrl = url; }
+      open: () => { windowOpenCalled = true; }
     },
     data: portfolioData,
     onAction: (action) => {
-      if (action.type === 'download') downloadedUrl = action.payload;
+      if (action.type === 'download') actionPayload = action.payload;
     }
   });
   app.init();
 
   app.executeCommand('resume');
-  assert.equal(downloadedUrl, 'assets/resume.pdf', 'resume command should dispatch download action');
+  assert.equal(actionPayload, 'assets/resume.pdf', 'resume command should dispatch download action');
+  assert.equal(windowOpenCalled, false, 'window.open must NOT be called (prevents dual download triggers and popup blockers)');
+  assert.equal(createdAnchors.length, 1, 'Should create 1 anchor element');
+  const firstAnchor = createdAnchors[0];
+  assert.equal(firstAnchor.element.getAttribute('href'), 'assets/resume.pdf');
+  assert.equal(firstAnchor.element.getAttribute('download'), 'resume.pdf');
+  assert.equal(firstAnchor.element.getAttribute('target'), '_blank');
+  assert.equal(firstAnchor.element.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(firstAnchor.getClicked(), true, 'Anchor click() should be triggered');
 
-  downloadedUrl = null;
+  // Next command: cat resume.pdf
+  actionPayload = null;
+  windowOpenCalled = false;
   app.executeCommand('cat resume.pdf');
-  assert.equal(downloadedUrl, 'assets/resume.pdf', 'cat resume.pdf should dispatch download action');
+  assert.equal(actionPayload, 'assets/resume.pdf', 'cat resume.pdf should dispatch download action');
+  assert.equal(windowOpenCalled, false, 'window.open must NOT be called on cat resume.pdf');
+  assert.equal(createdAnchors.length, 2, 'Should create 2nd anchor element');
+  const secondAnchor = createdAnchors[1];
+  assert.equal(secondAnchor.element.getAttribute('href'), 'assets/resume.pdf');
+  assert.equal(secondAnchor.getClicked(), true, 'Second anchor click() should be triggered');
 });
 
 test('Mobile quick-action chips click executes command', () => {

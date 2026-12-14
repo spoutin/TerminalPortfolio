@@ -328,12 +328,6 @@ export class TerminalApp {
     if (action.type === 'download' && action.payload) {
       const url = action.payload;
 
-      if (this.window && typeof this.window.open === 'function') {
-        try {
-          this.window.open(url, '_blank');
-        } catch (_) {}
-      }
-
       if (this.document && typeof this.document.createElement === 'function') {
         try {
           const a = this.document.createElement('a');
