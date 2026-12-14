@@ -317,3 +317,196 @@ test('complete method interface', () => {
   assert.ok('completed' in comp);
   assert.ok(Array.isArray(comp.matches));
 });
+
+test('complete: exact command match completes single command', () => {
+  const core = new TerminalCore();
+  const res = core.complete('who');
+  assert.equal(res.completed, 'whoami');
+  assert.deepEqual(res.matches, ['whoami']);
+});
+
+test('complete: multiple command matches leaves buffer untouched and lists matches', () => {
+  const core = new TerminalCore();
+  const res = core.complete('c');
+  assert.equal(res.completed, 'c');
+  assert.deepEqual(res.matches, ['cat', 'clear', 'contact']);
+});
+
+test('complete: argument autocompletion completes file operand for cat and ls', () => {
+  const core = new TerminalCore();
+  const resCat = core.complete('cat sk');
+  assert.equal(resCat.completed, 'cat skills.txt');
+  assert.deepEqual(resCat.matches, ['skills.txt']);
+
+  const resLs = core.complete('ls pr');
+  assert.equal(resLs.completed, 'ls projects');
+  assert.deepEqual(resLs.matches, ['projects']);
+});
+
+test('Review Focus 4: complete with unknown command leaves buffer untouched and empty matches', () => {
+  const core = new TerminalCore();
+  const resUnknown = core.complete('unknowncmd');
+  assert.equal(resUnknown.completed, 'unknowncmd');
+  assert.deepEqual(resUnknown.matches, []);
+
+  const resCatUnknown = core.complete('cat non_existent_file.txt');
+  assert.equal(resCatUnknown.completed, 'cat non_existent_file.txt');
+  assert.deepEqual(resCatUnknown.matches, []);
+});
+
+test('Review Focus 4: complete with empty or whitespace input lists available commands without modifying buffer', () => {
+  const core = new TerminalCore();
+  const resEmpty = core.complete('');
+  assert.equal(resEmpty.completed, '');
+  assert.ok(resEmpty.matches.length > 10);
+  assert.ok(resEmpty.matches.includes('whoami'));
+  assert.ok(resEmpty.matches.includes('ls'));
+  assert.ok(resEmpty.matches.includes('cat'));
+
+  const resSpaces = core.complete('   ');
+  assert.equal(resSpaces.completed, '   ');
+  assert.ok(resSpaces.matches.length > 10);
+});
+
+test('complete: multiple argument matches lists file candidates and leaves buffer untouched', () => {
+  const core = new TerminalCore();
+  const res = core.complete('cat e');
+  assert.equal(res.completed, 'cat e');
+  assert.deepEqual(res.matches, ['education.txt', 'experience.txt']);
+});
+
+test('complete: preserves leading whitespace', () => {
+  const core = new TerminalCore();
+  const res = core.complete('  who');
+  assert.equal(res.completed, '  whoami');
+  assert.deepEqual(res.matches, ['whoami']);
+
+  const resArg = core.complete('  cat sk');
+  assert.equal(resArg.completed, '  cat skills.txt');
+  assert.deepEqual(resArg.matches, ['skills.txt']);
+});
+
+test('history: getHistoryItem index access and boundary clamping', () => {
+  const core = new TerminalCore();
+  core.execute('whoami');
+  core.execute('ls');
+  core.execute('cat skills.txt');
+
+  assert.equal(core.getHistoryItem(0), 'whoami');
+  assert.equal(core.getHistoryItem(1), 'ls');
+  assert.equal(core.getHistoryItem(2), 'cat skills.txt');
+
+  // Review Focus 5: Oldest boundary clamp
+  assert.equal(core.getHistoryItem(-1), 'whoami');
+  assert.equal(core.getHistoryItem(-99), 'whoami');
+
+  // Newest boundary clamp / beyond history
+  assert.equal(core.getHistoryItem(3), '');
+  assert.equal(core.getHistoryItem(100), '');
+});
+
+test('Review Focus 5: History navigation Up/Down boundary behavior and draft preservation', () => {
+  const core = new TerminalCore();
+  core.execute('whoami');
+  core.execute('ls -la');
+  core.execute('cat skills.txt');
+
+  const draft = 'echo work in progress';
+
+  // Navigate Up through history
+  const up1 = core.historyUp(draft);
+  assert.equal(up1, 'cat skills.txt', 'first Up returns newest history item');
+
+  const up2 = core.historyUp();
+  assert.equal(up2, 'ls -la', 'second Up returns previous item');
+
+  const up3 = core.historyUp();
+  assert.equal(up3, 'whoami', 'third Up returns oldest item');
+
+  // Review Focus 5: Boundary clamp at oldest entry
+  const up4 = core.historyUp();
+  assert.equal(up4, 'whoami', 'Up past oldest clamps to oldest entry');
+
+  const up5 = core.historyUp();
+  assert.equal(up5, 'whoami', 'subsequent Up continues to clamp at oldest entry');
+
+  // Navigate Down back toward draft
+  const down1 = core.historyDown();
+  assert.equal(down1, 'ls -la', 'first Down moves forward');
+
+  const down2 = core.historyDown();
+  assert.equal(down2, 'cat skills.txt', 'second Down returns newest entry');
+
+  // Review Focus 5: Restores typed draft when cycling down past newest
+  const down3 = core.historyDown();
+  assert.equal(down3, draft, 'Down past newest restores typed uncommitted draft');
+
+  // Clamps at draft
+  const down4 = core.historyDown();
+  assert.equal(down4, draft, 'subsequent Down stays at draft');
+});
+
+test('history navigation with navigateHistory unified method', () => {
+  const core = new TerminalCore();
+  core.execute('cmd1');
+  core.execute('cmd2');
+
+  assert.equal(core.navigateHistory('up', 'draft'), 'cmd2');
+  assert.equal(core.navigateHistory('up'), 'cmd1');
+  assert.equal(core.navigateHistory('up'), 'cmd1'); // clamped
+  assert.equal(core.navigateHistory('down'), 'cmd2');
+  assert.equal(core.navigateHistory('down'), 'draft'); // draft restored
+});
+
+test('complete: edge cases including non-string input, trailing spaces, and sudo subcommands', () => {
+  const core = new TerminalCore();
+
+  // Non-string input
+  const resNull = core.complete(null);
+  assert.equal(resNull.completed, '');
+  assert.ok(resNull.matches.length > 10);
+
+  // Subcommand with sudo
+  const resSudo = core.complete('sudo who');
+  assert.equal(resSudo.completed, 'sudo whoami');
+  assert.deepEqual(resSudo.matches, ['whoami']);
+
+  // Trailing space on cat lists all virtual files
+  const resCatSpace = core.complete('cat ');
+  assert.equal(resCatSpace.completed, 'cat ');
+  assert.ok(resCatSpace.matches.includes('skills.txt'));
+  assert.ok(resCatSpace.matches.includes('resume.pdf'));
+
+  // Multi-flag ls completion
+  const resLsFlags = core.complete('ls -la sk');
+  assert.equal(resLsFlags.completed, 'ls -la skills.txt');
+  assert.deepEqual(resLsFlags.matches, ['skills.txt']);
+});
+
+test('history: empty history navigation preserves draft', () => {
+  const core = new TerminalCore();
+  assert.equal(core.getHistoryItem(0), '');
+  assert.equal(core.getHistoryItem(-1), '');
+
+  const upRes = core.historyUp('my uncommitted text');
+  assert.equal(upRes, 'my uncommitted text');
+
+  const downRes = core.historyDown();
+  assert.equal(downRes, 'my uncommitted text');
+});
+
+test('history navigation resets after command execution or resetHistoryIndex', () => {
+  const core = new TerminalCore();
+  core.execute('first');
+  core.historyUp('draft1');
+  assert.equal(core.getHistoryDraft(), 'draft1');
+
+  core.execute('second');
+  assert.equal(core.getHistoryDraft(), '');
+
+  const up = core.historyUp('draft2');
+  assert.equal(up, 'second');
+
+  core.resetHistoryIndex();
+  assert.equal(core.getHistoryDraft(), '');
+});

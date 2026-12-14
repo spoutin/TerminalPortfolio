@@ -4,6 +4,8 @@ export class TerminalCore {
   constructor(data = portfolioData) {
     this.data = data;
     this.history = [];
+    this.historyIndex = -1;
+    this.historyDraft = '';
   }
 
   getPromptInfo() {
@@ -33,22 +35,123 @@ export class TerminalCore {
     }
   }
 
+  getHistoryDraft() {
+    return this.historyDraft;
+  }
+
+  getHistoryIndex() {
+    return this.historyIndex;
+  }
+
+  resetHistoryIndex() {
+    this.historyIndex = -1;
+    this.historyDraft = '';
+  }
+
+  getHistoryItem(index) {
+    if (this.history.length === 0) {
+      return this.historyDraft || '';
+    }
+    if (index < 0) {
+      return this.history[0];
+    }
+    if (index >= this.history.length) {
+      return this.historyDraft || '';
+    }
+    return this.history[index];
+  }
+
+  historyUp(currentDraft) {
+    return this.navigateHistory('up', currentDraft);
+  }
+
+  historyDown(currentDraft) {
+    return this.navigateHistory('down', currentDraft);
+  }
+
+  navigateHistory(direction, currentDraft) {
+    if (this.history.length === 0) {
+      if (currentDraft !== undefined && this.historyIndex === -1) {
+        this.historyDraft = currentDraft;
+      }
+      return this.historyDraft;
+    }
+
+    if (this.historyIndex === -1 || this.historyIndex === this.history.length) {
+      if (currentDraft !== undefined) {
+        this.historyDraft = currentDraft;
+      }
+      this.historyIndex = this.history.length;
+    }
+
+    if (direction === 'up') {
+      if (this.historyIndex > 0) {
+        this.historyIndex--;
+      }
+      return this.history[this.historyIndex];
+    } else if (direction === 'down') {
+      if (this.historyIndex < this.history.length - 1) {
+        this.historyIndex++;
+        return this.history[this.historyIndex];
+      } else {
+        this.historyIndex = this.history.length;
+        return this.historyDraft;
+      }
+    }
+
+    return this.historyDraft;
+  }
+
   complete(currentInput = '') {
-    const trimmed = currentInput.trimStart();
+    if (typeof currentInput !== 'string') {
+      currentInput = '';
+    }
+
+    const matchLeading = currentInput.match(/^(\s*)/);
+    const leadingSpaces = matchLeading ? matchLeading[1] : '';
+    const trimmedLeading = currentInput.slice(leadingSpaces.length);
+
     const commands = [
-      'whoami', 'ls', 'cat', 'projects', 'resume', 'skills',
-      'experience', 'education', 'contact', 'help', 'clear',
-      'history', 'date', 'uptime', 'sudo', 'gh', 'github',
-      'download', 'email'
+      'cat', 'clear', 'contact', 'date', 'dir', 'download',
+      'education', 'email', 'exit', 'experience', 'gh', 'github',
+      'help', 'history', 'ls', 'projects', 'resume', 'skills',
+      'sudo', 'uptime', 'whoami'
     ];
-    const matches = commands.filter(c => c.startsWith(trimmed));
+
+    if (!trimmedLeading.includes(' ')) {
+      const matches = commands.filter(c => c.startsWith(trimmedLeading.toLowerCase()));
+      return {
+        completed: matches.length === 1 ? leadingSpaces + matches[0] : currentInput,
+        matches
+      };
+    }
+
+    // Subcommand / argument autocompletion
+    const lastSpaceIndex = trimmedLeading.lastIndexOf(' ');
+    const beforeLast = trimmedLeading.slice(0, lastSpaceIndex + 1);
+    const lastToken = trimmedLeading.slice(lastSpaceIndex + 1);
+
+    const tokens = trimmedLeading.trim().split(/\s+/);
+    const cmd = tokens[0].toLowerCase();
+
+    let candidateList = [];
+    if (cmd === 'sudo' && tokens.length <= 2 && !beforeLast.trim().includes(' ')) {
+      candidateList = commands;
+    } else if (cmd === 'cat' || cmd === 'ls' || cmd === 'dir') {
+      candidateList = Object.keys(this.data.files || {}).sort();
+    }
+
+    const matches = candidateList.filter(item => item.startsWith(lastToken));
+
     return {
-      completed: matches.length === 1 ? matches[0] : currentInput,
+      completed: matches.length === 1 ? leadingSpaces + beforeLast + matches[0] : currentInput,
       matches
     };
   }
 
   execute(input) {
+    this.resetHistoryIndex();
+
     if (typeof input !== 'string') {
       input = '';
     }
