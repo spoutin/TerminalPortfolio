@@ -1,5 +1,5 @@
-import { TerminalCore } from './src/terminal-core.js?v=2.1';
-import { portfolioData } from './src/data.js?v=2.1';
+import { TerminalCore } from './src/terminal-core.js?v=2.2';
+import { portfolioData } from './src/data.js?v=2.2';
 
 /**
  * Escapes HTML characters and linkifies URLs and email addresses.
@@ -41,10 +41,10 @@ export function formatOutputHtml(text) {
     (m) => (/^[=\-─\s]+$/.test(m) ? m : `<span class="syn-header">${m}</span>`)
   );
 
-  // 3. Bullet points: lines starting with • or -
+  // 3. Name - Title header line (e.g. in whoami: "Andrew Black - Senior DevOps Engineer / DevOps Team Lead")
   formatted = formatted.replace(
-    /(^\s*)([•\-])(\s+)/gm,
-    '$1<span class="syn-bullet">$2</span>$3'
+    /(^)(Andrew Black)(\s+-\s+)(.+)$/gm,
+    '$1<span class="syn-name">$2</span><span class="syn-pipe">$3</span><span class="syn-role">$4</span>'
   );
 
   // 4. Job Role and Company / Date lines:
@@ -54,38 +54,100 @@ export function formatOutputHtml(text) {
     '$1<span class="syn-role">$2</span> <span class="syn-pipe">|</span> <span class="syn-company">$4</span> <span class="syn-date">$5</span>'
   );
 
-  // 5. Key: Value pairs at start of lines (e.g. "Role:", "Location:", "Email:", "Cloud & Containers:")
+  // 5. Education Institution and Date lines:
+  // e.g. "RCC College of Technology (2001 - 2002)" or "Georgetown District High School (1996 - 2000)"
   formatted = formatted.replace(
-    /(^\s*(?:<span[^>]*>[•\-]<\/span>\s*)?)(?!zsh:)([A-Za-z0-9_ &/-]+:)(?!\/\/)/gm,
-    '$1<span class="syn-key">$2</span>'
+    /(^)(RCC College of Technology|Georgetown District High School)(\s*\([^)\n]+\))/gm,
+    '$1<span class="syn-company">$2</span> <span class="syn-date">$3</span>'
   );
 
-  // 6. Tags in brackets: [go, networking, tailscale]
+  // 6. Education credentials with accreditation:
+  // e.g. "  Electronics Engineering Technologist Diploma (CTAB Accredited)"
+  formatted = formatted.replace(
+    /(^\s+)(.+?)(\s*\((?:CTAB Accredited|OSSD)\))$/gm,
+    '$1<span class="syn-role">$2</span> <span class="syn-tag">$3</span>'
+  );
+
+  // 7. Bullet points: lines starting with • or -
+  formatted = formatted.replace(
+    /(^\s*)([•\-])(\s+)/gm,
+    '$1<span class="syn-bullet">$2</span>$3'
+  );
+
+  // 8. Key: Value pairs for portfolio, resume, and contact fields
+  formatted = formatted.replace(
+    /\b(Role|Company|Location|Email|GitHub|LinkedIn|Name|Link|Total|Cloud &amp; (?:Platforms|Containers)|CI\/CD &amp; GitOps|Security &amp; Secrets|Languages &amp; (?:Scripting|Script)|Databases &amp; (?:Streaming|Stream)|Networking &amp; Telco):/g,
+    '<span class="syn-key">$1:</span>'
+  );
+
+  // 9. Specific highlight for Bell company names
+  formatted = formatted.replace(
+    /(<span class="syn-key">Company:<\/span>\s*)(Bell(?: Mobility)?)/g,
+    '$1<span class="syn-company">$2</span>'
+  );
+
+  // 10. Tags in brackets: [go, networking, tailscale]
   formatted = formatted.replace(
     /(\[[a-zA-Z0-9_,\s\.\-]+\])/g,
     '<span class="syn-tag">$1</span>'
   );
 
-  // 7. Help menu command lines: e.g. "  whoami      - Display user summary"
+  // 11. Help menu command lines: e.g. "  whoami      - Display user summary"
   formatted = formatted.replace(
     /(^\s{2})([a-z0-9_-]+)(\s*(?:\[[^\]]+\])?\s+-\s+)/gm,
     '$1<span class="syn-cmd">$2</span>$3'
   );
 
-  // 8. ls -la permissions highlighting (e.g. "drwxr-xr-x" or "-rw-r--r--")
+  // 12. Eza-style detailed ls (-la) parsing:
+  // e.g. "drwxr-xr-x   8 ablack  staff   256 Dec 14 2026 projects"
   formatted = formatted.replace(
-    /(^|\n)([drwxs-]{10})(\s+)/g,
-    (m, pre, perms, post) => {
+    /(^|\n)([drwxs-]{10})(\s+\d+\s+)([a-zA-Z0-9_-]+)(\s+[a-zA-Z0-9_-]+\s+)(\d+)(\s+[A-Z][a-z]{2}\s+\d+\s+\d{4}\s+)(.+)$/gm,
+    (match, pre, perms, links, user, group, size, date, filename) => {
       const coloredPerms = perms.split('').map(ch => {
-        if (ch === 'd') return '<span class="syn-dir-flag">d</span>';
-        if (ch === 'r') return '<span class="syn-read">r</span>';
-        if (ch === 'w') return '<span class="syn-write">w</span>';
-        if (ch === 'x' || ch === 's') return '<span class="syn-exec">' + ch + '</span>';
-        return '<span class="syn-hyphen">-</span>';
+        if (ch === 'd') return '<span class="eza-dir-char">d</span>';
+        if (ch === 'r') return '<span class="eza-read">r</span>';
+        if (ch === 'w') return '<span class="eza-write">w</span>';
+        if (ch === 'x' || ch === 's') return '<span class="eza-exec">' + ch + '</span>';
+        return '<span class="eza-hyphen">-</span>';
       }).join('');
-      return `${pre}${coloredPerms}${post}`;
+
+      let fileSpan = filename;
+      const cleanFile = filename.trim();
+      if (perms.startsWith('d') || cleanFile === '.' || cleanFile === '..' || cleanFile === 'projects') {
+        fileSpan = `<span class="eza-dir">${cleanFile}</span>`;
+      } else if (cleanFile.endsWith('.pdf')) {
+        fileSpan = `<span class="eza-pdf">${cleanFile}</span>`;
+      } else if (cleanFile.endsWith('.txt')) {
+        fileSpan = `<span class="eza-txt">${cleanFile}</span>`;
+      } else {
+        fileSpan = `<span class="eza-file">${cleanFile}</span>`;
+      }
+
+      return `${pre}${coloredPerms}${links}<span class="eza-user">${user}</span>${group}<span class="eza-size">${size}</span><span class="eza-date">${date}</span>${fileSpan}`;
     }
   );
+
+  // 13. Eza-style short ls parsing:
+  // e.g. "projects  resume.pdf  skills.txt  experience.txt  contact.txt  education.txt"
+  if (formatted.includes('resume.pdf') && formatted.includes('skills.txt')) {
+    formatted = formatted.replace(
+      /\b(projects|resume\.pdf|skills\.txt|experience\.txt|contact\.txt|education\.txt)\b/g,
+      (match) => {
+        if (match === 'projects') return '<span class="eza-dir">projects</span>';
+        if (match.endsWith('.pdf')) return '<span class="eza-pdf">' + match + '</span>';
+        if (match.endsWith('.txt')) return '<span class="eza-txt">' + match + '</span>';
+        return match;
+      }
+    );
+  }
+
+  // 14. Eza-style directory list for projects dir
+  if (formatted.includes('LAN-Orangutan') && formatted.includes('spoutin-pki') && !formatted.includes('PROJECTS &amp; OPEN SOURCE')) {
+    formatted = formatted.replace(
+      /\b(LAN-Orangutan|spoutin-pki|unifi-guest-portal|deadman-switch|unifi-voucher-bot|fleet-ansible|register)\b/g,
+      '<span class="eza-dir">$1</span>'
+    );
+  }
 
   return formatted;
 }
