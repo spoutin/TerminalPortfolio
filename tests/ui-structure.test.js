@@ -33,7 +33,7 @@ test('UI Structure: public/index.html has semantic HTML5 doctype, meta tags, and
     /<meta\s+name=["']viewport["']\s+content=["'][^"']*width=device-width[^"']*["']/i,
     'should have responsive viewport meta tag'
   );
-  assert.match(html, /<link[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css["']/i, 'should link to style.css');
+  assert.match(html, /<link[^>]*rel=["']stylesheet["'][^>]*href=["']style\.css(?:\?[^"']*)?["']/i, 'should link to style.css');
   assert.match(html, /JetBrains\+Mono/i, 'should import JetBrains Mono font');
   assert.match(html, /<title>[^<]*ablack@macbook[^<]*<\/title>/i, 'title should reflect terminal shell format');
 });

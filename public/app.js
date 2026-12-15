@@ -1,5 +1,5 @@
-import { TerminalCore } from './src/terminal-core.js?v=2.0';
-import { portfolioData } from './src/data.js?v=2.0';
+import { TerminalCore } from './src/terminal-core.js?v=2.1';
+import { portfolioData } from './src/data.js?v=2.1';
 
 /**
  * Escapes HTML characters and linkifies URLs and email addresses.
@@ -17,18 +17,77 @@ export function formatOutputHtml(text) {
     .replace(/'/g, '&#39;');
 
   // Linkify URLs: https?://...
-  const linkifiedUrls = escaped.replace(
+  let formatted = escaped.replace(
     /(https?:\/\/[^\s<>&"']+[^\s<>&"'.,:;()])/g,
     '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
   );
 
   // Linkify email addresses: user@domain.tld
-  const linkifiedEmails = linkifiedUrls.replace(
+  formatted = formatted.replace(
     /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
     '<a href="mailto:$1">$1</a>'
   );
 
-  return linkifiedEmails;
+  // Bat-themed syntax highlighting:
+  // 1. Dividers: ================= or ----------------
+  formatted = formatted.replace(
+    /(^[=\-─]{4,}$)/gm,
+    '<span class="syn-divider">$1</span>'
+  );
+
+  // 2. Main Section Headers (all-caps lines)
+  formatted = formatted.replace(
+    /(^(?:[A-Z0-9&/ ]{4,}|\s*ANDREW BLACK\s*)$)/gm,
+    (m) => (/^[=\-─\s]+$/.test(m) ? m : `<span class="syn-header">${m}</span>`)
+  );
+
+  // 3. Bullet points: lines starting with • or -
+  formatted = formatted.replace(
+    /(^\s*)([•\-])(\s+)/gm,
+    '$1<span class="syn-bullet">$2</span>$3'
+  );
+
+  // 4. Job Role and Company / Date lines:
+  // e.g. "Senior DevOps Engineer / DevOps Team Lead | Bell (2019 - Present)"
+  formatted = formatted.replace(
+    /(^)([^|\n<]+?)(\s*\|\s*)([^(\n<]+?)(\s*\([^)\n]+\))/gm,
+    '$1<span class="syn-role">$2</span> <span class="syn-pipe">|</span> <span class="syn-company">$4</span> <span class="syn-date">$5</span>'
+  );
+
+  // 5. Key: Value pairs at start of lines (e.g. "Role:", "Location:", "Email:", "Cloud & Containers:")
+  formatted = formatted.replace(
+    /(^\s*(?:<span[^>]*>[•\-]<\/span>\s*)?)(?!zsh:)([A-Za-z0-9_ &/-]+:)(?!\/\/)/gm,
+    '$1<span class="syn-key">$2</span>'
+  );
+
+  // 6. Tags in brackets: [go, networking, tailscale]
+  formatted = formatted.replace(
+    /(\[[a-zA-Z0-9_,\s\.\-]+\])/g,
+    '<span class="syn-tag">$1</span>'
+  );
+
+  // 7. Help menu command lines: e.g. "  whoami      - Display user summary"
+  formatted = formatted.replace(
+    /(^\s{2})([a-z0-9_-]+)(\s*(?:\[[^\]]+\])?\s+-\s+)/gm,
+    '$1<span class="syn-cmd">$2</span>$3'
+  );
+
+  // 8. ls -la permissions highlighting (e.g. "drwxr-xr-x" or "-rw-r--r--")
+  formatted = formatted.replace(
+    /(^|\n)([drwxs-]{10})(\s+)/g,
+    (m, pre, perms, post) => {
+      const coloredPerms = perms.split('').map(ch => {
+        if (ch === 'd') return '<span class="syn-dir-flag">d</span>';
+        if (ch === 'r') return '<span class="syn-read">r</span>';
+        if (ch === 'w') return '<span class="syn-write">w</span>';
+        if (ch === 'x' || ch === 's') return '<span class="syn-exec">' + ch + '</span>';
+        return '<span class="syn-hyphen">-</span>';
+      }).join('');
+      return `${pre}${coloredPerms}${post}`;
+    }
+  );
+
+  return formatted;
 }
 
 /**
