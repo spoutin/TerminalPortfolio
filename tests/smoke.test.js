@@ -194,6 +194,12 @@ test('Smoke Test: Local static HTTP server serves all assets with HTTP 200', asy
     assert.match(dataJsRes.headers['content-type'], /application\/javascript/i);
     assert.match(dataJsRes.text, /portfolioData/);
 
+    // 4c. /favicon.svg should serve with 200 and image/svg+xml
+    const faviconRes = await request(port, '/favicon.svg');
+    assert.equal(faviconRes.statusCode, 200, 'GET /favicon.svg should return 200');
+    assert.match(faviconRes.headers['content-type'], /image\/svg\+xml/i);
+    assert.match(faviconRes.text, /<svg/i);
+
     // 5. /assets/resume.pdf should serve with 200 and valid PDF header
     const pdfRes = await request(port, '/assets/resume.pdf');
     assert.equal(pdfRes.statusCode, 200, 'GET /assets/resume.pdf should return 200');
