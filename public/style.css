@@ -79,10 +79,20 @@ body {
 }
 
 body {
+  margin: 0;
+  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  flex-direction: column;
+}
+
+.main-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* --------------------------------------------------------------------------
@@ -91,11 +101,11 @@ body {
 .terminal-window {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 980px;
-  height: 85vh;
-  max-height: 860px;
-  min-height: 420px;
+  width: calc(100% - 32px);
+  max-width: 1020px;
+  flex: 1;
+  min-height: 0;
+  margin: 16px auto 12px auto;
   background-color: var(--bg-window);
   border-radius: var(--window-radius);
   border: 1px solid var(--border-window);
@@ -417,63 +427,50 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Neovim Terminal Tabline / Bufferline
+   Terminal Bottom Command Tabs
    -------------------------------------------------------------------------- */
 .quick-actions {
   display: flex;
   align-items: stretch;
-  height: 38px;
-  min-height: 38px;
-  background-color: #14161b;
+  justify-content: flex-start;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  background-color: #12141a;
   border-top: 1px solid var(--border-window);
-  overflow: hidden;
-  flex-shrink: 0;
-  user-select: none;
-  padding: 0;
-}
-
-.nvim-mode {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-dir); /* Cyan #38bdf8 */
-  color: #0b0f17;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  padding: 0 14px;
-  flex-shrink: 0;
-  text-transform: uppercase;
-}
-
-.nvim-tabs-scroll {
-  display: flex;
-  align-items: stretch;
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
-  flex: 1;
+  flex-shrink: 0;
+  user-select: none;
+  padding: 0;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
-.nvim-tabs-scroll::-webkit-scrollbar {
+@media (min-width: 960px) {
+  .quick-actions {
+    justify-content: center;
+  }
+}
+
+.quick-actions::-webkit-scrollbar {
   display: none;
 }
 
 .chip-btn {
   display: inline-flex;
   align-items: center;
-  background-color: #181a1f;
+  justify-content: center;
+  background-color: #16181f;
   border: none;
   border-right: 1px solid rgba(255, 255, 255, 0.07);
   border-top: 2px solid transparent;
   border-radius: 0;
-  padding: 0 12px;
+  padding: 0 16px;
   color: #94a3b8;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.2px;
   cursor: pointer;
@@ -484,61 +481,29 @@ body {
   outline: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
-  gap: 6px;
 }
 
-.chip-btn .tab-num {
-  color: #60a5fa;
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.chip-btn .tab-name {
-  color: inherit;
-}
-
-.chip-btn .tab-close {
-  color: #64748b;
-  font-size: 11px;
-  margin-left: 2px;
-  transition: color var(--transition-fast);
+.chip-btn:first-child {
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .chip-btn:hover {
-  background-color: #21252b;
-  border-top-color: var(--color-dir);
+  background-color: #1f232b;
+  border-top-color: var(--color-dir); /* cyan */
   color: #f8fafc;
-}
-
-.chip-btn:hover .tab-close {
-  color: #f43f5e;
 }
 
 .chip-btn:active,
 .chip-btn.active {
-  background-color: #282c34;
-  border-top-color: var(--color-prompt-char);
+  background-color: #262b35;
+  border-top-color: var(--color-prompt-char); /* p10k green */
   color: var(--color-prompt-char);
 }
 
 .chip-btn:focus-visible {
   outline: none;
   border-top-color: var(--color-prompt-char);
-  background-color: #21252b;
-}
-
-.nvim-status-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 14px;
-  background-color: #14161b;
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
-  color: #64748b;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  flex-shrink: 0;
+  background-color: #1f232b;
 }
 
 /* --------------------------------------------------------------------------
@@ -599,15 +564,6 @@ body {
     font-size: 12px;
   }
 
-  .nvim-status-right {
-    display: none;
-  }
-
-  .nvim-mode {
-    padding: 0 10px;
-    font-size: 10px;
-  }
-
   .chip-btn {
     padding: 0 10px;
     font-size: 12px;
@@ -642,12 +598,8 @@ body {
     font-size: 11px;
   }
 
-  .nvim-mode {
-    padding: 0 8px;
-  }
-
   .chip-btn {
     padding: 0 8px;
-    gap: 4px;
+    font-size: 11px;
   }
 }
