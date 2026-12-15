@@ -55,20 +55,29 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <nav id="quick-actions" class="quick-actions" aria-label="Quick action command chips">
-      <button type="button" class="chip-btn" data-command="whoami">whoami</button>
-      <button type="button" class="chip-btn" data-command="ls -la">ls -la</button>
-      <button type="button" class="chip-btn" data-command="projects">projects</button>
-      <button type="button" class="chip-btn" data-command="skills">skills</button>
-      <button type="button" class="chip-btn" data-command="experience">experience</button>
-      <button type="button" class="chip-btn" data-command="education">education</button>
-      <button type="button" class="chip-btn" data-command="contact">contact</button>
-      <button type="button" class="chip-btn" data-command="resume">resume</button>
-      <button type="button" class="chip-btn" data-command="help">help</button>
-      <button type="button" class="chip-btn" data-command="clear">clear</button>
-    </nav>
+      <!-- Neovim Terminal Tabline / Bufferline -->
+      <nav id="quick-actions" class="quick-actions nvim-tabline" aria-label="Terminal command buffer tabs">
+        <div class="nvim-mode" aria-hidden="true"><span class="mode-text">NORMAL</span></div>
+        <div class="nvim-tabs-scroll">
+          <button type="button" class="chip-btn nvim-tab" data-command="whoami"><span class="tab-num">1</span><span class="tab-name">whoami</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="ls -la"><span class="tab-num">2</span><span class="tab-name">ls -la</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="projects"><span class="tab-num">3</span><span class="tab-name">projects</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="skills"><span class="tab-num">4</span><span class="tab-name">skills</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="experience"><span class="tab-num">5</span><span class="tab-name">experience</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="education"><span class="tab-num">6</span><span class="tab-name">education</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="contact"><span class="tab-num">7</span><span class="tab-name">contact</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="linkedin"><span class="tab-num">8</span><span class="tab-name">linkedin</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="resume"><span class="tab-num">9</span><span class="tab-name">resume</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="help"><span class="tab-num">10</span><span class="tab-name">help</span><span class="tab-close" aria-hidden="true">✕</span></button>
+          <button type="button" class="chip-btn nvim-tab" data-command="clear"><span class="tab-num">11</span><span class="tab-name">clear</span><span class="tab-close" aria-hidden="true">✕</span></button>
+        </div>
+        <div class="nvim-status-right" aria-hidden="true">
+          <span class="nvim-ft">zsh</span>
+          <span class="nvim-pos">utf-8</span>
+        </div>
+      </nav>
+    </div>
   </main>
 
   <script type="module" src="app.js"></script>

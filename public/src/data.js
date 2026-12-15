@@ -5,7 +5,8 @@ export const portfolioData = {
     company: 'Bell',
     location: 'Milton, Ontario, Canada',
     email: 'ablack@spoutin.org',
-    github: 'https://github.com/spoutin'
+    github: 'https://github.com/spoutin',
+    linkedin: 'https://www.linkedin.com/in/andrew-black-aa4964160/'
   },
 
   bio: 'Senior DevOps Engineer & Team Lead with over 15 years of experience in telecommunications, distributed systems, platform engineering, and technical leadership. Specializing in Kubernetes/OpenShift, CI/CD automation, zero-trust secrets management with Vault, and high-scale Network Charging architectures.',
@@ -81,6 +82,7 @@ export const portfolioData = {
         'Name:     Andrew Black',
         'Email:    ablack@spoutin.org',
         'GitHub:   https://github.com/spoutin',
+        'LinkedIn: https://www.linkedin.com/in/andrew-black-aa4964160/',
         'Location: Milton, Ontario, Canada'
       ].join('\n')
     },

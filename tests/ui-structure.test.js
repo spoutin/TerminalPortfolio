@@ -75,11 +75,13 @@ test('UI Structure: #quick-actions contains touch action chips', () => {
 
   assert.match(html, /id=["']quick-actions["']/i, 'must contain #quick-actions');
 
-  const requiredCommands = ['whoami', 'ls', 'projects', 'resume', 'skills', 'experience', 'contact', 'help', 'clear'];
+  const requiredCommands = ['whoami', 'ls', 'projects', 'resume', 'skills', 'experience', 'contact', 'linkedin', 'help', 'clear'];
   for (const cmd of requiredCommands) {
     const cmdPattern = new RegExp(`data-command=["']${cmd}[^"']*["']`, 'i');
     assert.match(html, cmdPattern, `quick-actions should contain button with command "${cmd}"`);
   }
+  assert.match(html, /class=["'][^"']*\bnvim-mode\b[^"']*["']/i, 'must contain nvim mode indicator');
+  assert.match(html, /class=["'][^"']*\btab-num\b[^"']*["']/i, 'must contain tab number badges');
 });
 
 test('UI Structure: public/style.css defines dark macOS theme, typography, and traffic light styles', () => {

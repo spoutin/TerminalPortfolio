@@ -72,7 +72,8 @@ Then visit [http://localhost:3000](http://localhost:3000) in your browser.
 | `skills` | — | Display technical skills grouped by engineering category |
 | `experience` | — | Display professional engineering experience and achievements |
 | `education` | — | Display academic education and degrees |
-| `contact` | `email` | Display email address, GitHub profile, and location |
+| `contact` | `email` | Display email address, GitHub profile, LinkedIn, and location |
+| `linkedin` | — | Open LinkedIn profile in a new browser tab |
 | `resume` | `download` | Trigger direct download of resume PDF |
 | `date` | — | Display current system date and time |
 | `uptime` | — | Display simulated system uptime |

@@ -342,6 +342,25 @@ export class TerminalApp {
           }
         } catch (_) {}
       }
+    } else if (action.type === 'open_url' && action.payload) {
+      const url = action.payload;
+      if (this.window && typeof this.window.open === 'function') {
+        try {
+          this.window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (_) {}
+      } else if (this.document && typeof this.document.createElement === 'function') {
+        try {
+          const a = this.document.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+          if (this.document.body) {
+            this.document.body.appendChild(a);
+            if (typeof a.click === 'function') a.click();
+            if (typeof a.remove === 'function') a.remove();
+          }
+        } catch (_) {}
+      }
     } else if (action.type === 'clear') {
       this.clearOutput();
     }

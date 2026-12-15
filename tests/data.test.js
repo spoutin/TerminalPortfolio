@@ -14,6 +14,7 @@ test('portfolioData structure and basic fields', () => {
   assert.ok(portfolioData.user.location.includes('Milton'));
   assert.equal(portfolioData.user.email, 'ablack@spoutin.org');
   assert.ok(portfolioData.user.github.includes('spoutin'));
+  assert.ok(portfolioData.user.linkedin.includes('andrew-black'));
 
   // Bio
   assert.equal(typeof portfolioData.bio, 'string');

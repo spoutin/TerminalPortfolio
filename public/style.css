@@ -417,37 +417,61 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Quick Action Chips Toolbar
+   Neovim Terminal Tabline / Bufferline
    -------------------------------------------------------------------------- */
 .quick-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background-color: var(--bg-header);
+  align-items: stretch;
+  height: 38px;
+  min-height: 38px;
+  background-color: #14161b;
   border-top: 1px solid var(--border-window);
+  overflow: hidden;
+  flex-shrink: 0;
+  user-select: none;
+  padding: 0;
+}
+
+.nvim-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-dir); /* Cyan #38bdf8 */
+  color: #0b0f17;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.nvim-tabs-scroll {
+  display: flex;
+  align-items: stretch;
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
-  flex-shrink: 0;
-  user-select: none;
+  flex: 1;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
 }
 
-.quick-actions::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+.nvim-tabs-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .chip-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background-color: var(--bg-chip);
-  border: 1px solid var(--border-chip);
-  border-radius: 9999px;
-  padding: 5px 12px;
-  color: #e2e8f0;
+  background-color: #181a1f;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 2px solid transparent;
+  border-radius: 0;
+  padding: 0 12px;
+  color: #94a3b8;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -456,27 +480,65 @@ body {
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast),
-    transform 0.1s ease;
+    color var(--transition-fast);
   outline: none;
   -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.chip-btn .tab-num {
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.chip-btn .tab-name {
+  color: inherit;
+}
+
+.chip-btn .tab-close {
+  color: #64748b;
+  font-size: 11px;
+  margin-left: 2px;
+  transition: color var(--transition-fast);
 }
 
 .chip-btn:hover {
-  background-color: var(--bg-chip-hover);
-  border-color: var(--border-chip-hover);
-  color: #ffffff;
+  background-color: #21252b;
+  border-top-color: var(--color-dir);
+  color: #f8fafc;
 }
 
-.chip-btn:active {
-  background-color: var(--bg-chip-active);
-  border-color: var(--color-prompt-char);
+.chip-btn:hover .tab-close {
+  color: #f43f5e;
+}
+
+.chip-btn:active,
+.chip-btn.active {
+  background-color: #282c34;
+  border-top-color: var(--color-prompt-char);
   color: var(--color-prompt-char);
-  transform: scale(0.96);
 }
 
 .chip-btn:focus-visible {
-  box-shadow: 0 0 0 2px var(--color-prompt-char);
+  outline: none;
+  border-top-color: var(--color-prompt-char);
+  background-color: #21252b;
+}
+
+.nvim-status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background-color: #14161b;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  color: #64748b;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -537,8 +599,17 @@ body {
     font-size: 12px;
   }
 
+  .nvim-status-right {
+    display: none;
+  }
+
+  .nvim-mode {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
   .chip-btn {
-    padding: 7px 14px; /* Larger tap targets for touch */
+    padding: 0 10px;
     font-size: 12px;
   }
 
@@ -571,8 +642,12 @@ body {
     font-size: 11px;
   }
 
-  .quick-actions {
-    padding: 8px 10px;
-    gap: 6px;
+  .nvim-mode {
+    padding: 0 8px;
+  }
+
+  .chip-btn {
+    padding: 0 8px;
+    gap: 4px;
   }
 }

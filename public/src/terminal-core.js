@@ -114,7 +114,7 @@ export class TerminalCore {
     const commands = [
       'cat', 'clear', 'cls', 'contact', 'date', 'dir', 'download',
       'education', 'email', 'exit', 'experience', 'gh', 'github',
-      'help', 'history', 'ls', 'projects', 'resume', 'skills',
+      'help', 'history', 'linkedin', 'ls', 'projects', 'resume', 'skills',
       'sudo', 'uptime', 'whoami'
     ];
 
@@ -356,9 +356,18 @@ export class TerminalCore {
           `Name:     ${u.name || 'Andrew Black'}`,
           `Email:    ${u.email || 'ablack@spoutin.org'}`,
           `GitHub:   ${u.github || 'https://github.com/spoutin'}`,
+          `LinkedIn: ${u.linkedin || 'https://www.linkedin.com/in/andrew-black-aa4964160/'}`,
           `Location: ${u.location || 'Milton, Ontario, Canada'}`
         ].join('\n');
         return { output: lines };
+      }
+
+      case 'linkedin': {
+        const url = this.data.user?.linkedin || 'https://www.linkedin.com/in/andrew-black-aa4964160/';
+        return {
+          output: `Opening LinkedIn profile: ${url}`,
+          action: { type: 'open_url', payload: url }
+        };
       }
 
       case 'education': {
@@ -389,6 +398,7 @@ export class TerminalCore {
           '  experience  - View professional work history and leadership at Bell',
           '  education   - View education credentials and diplomas',
           '  contact     - View contact info, email, and social links (alias: email)',
+          '  linkedin    - Open LinkedIn profile in a new tab',
           '  clear       - Clear the terminal screen (alias: cls)',
           '  history     - View terminal command history',
           '  date        - Display current date and time',

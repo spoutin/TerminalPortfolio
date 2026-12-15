@@ -620,6 +620,25 @@ test('Action dispatcher triggers PDF download for resume and cat resume.pdf via 
   assert.equal(secondAnchor.getClicked(), true, 'Second anchor click() should be triggered');
 });
 
+test('Action dispatcher triggers open_url for linkedin command', () => {
+  const dom = createMockTerminalDOM();
+  let openedUrl = null;
+
+  const app = new TerminalApp({
+    ...dom,
+    document: dom.documentMock,
+    window: {
+      ...dom.windowMock,
+      open: (url) => { openedUrl = url; }
+    },
+    data: portfolioData
+  });
+  app.init();
+
+  app.executeCommand('linkedin');
+  assert.equal(openedUrl, 'https://www.linkedin.com/in/andrew-black-aa4964160/');
+});
+
 test('Mobile quick-action chips click executes command', () => {
   const dom = createMockTerminalDOM();
   const app = new TerminalApp({

@@ -213,8 +213,21 @@ test('contact command and alias email', () => {
     const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
     assert.ok(text.includes('ablack@spoutin.org'));
     assert.ok(text.includes('https://github.com/spoutin'));
+    assert.ok(text.includes('linkedin.com/in/andrew-black'));
     assert.ok(text.includes('Milton'));
   }
+});
+
+test('linkedin command execution', () => {
+  const core = new TerminalCore();
+  const res = core.execute('linkedin');
+  assert.ok(!res.error);
+  assert.ok(res.output.includes('linkedin.com/in/andrew-black'));
+  assert.equal(res.action?.type, 'open_url');
+  assert.equal(res.action?.payload, 'https://www.linkedin.com/in/andrew-black-aa4964160/');
+
+  const comp = core.complete('link');
+  assert.equal(comp.completed, 'linkedin');
 });
 
 test('education command execution', () => {
