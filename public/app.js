@@ -127,6 +127,83 @@ export class TerminalApp {
         this.terminalWindow.classList?.toggle?.('maximized');
       });
     }
+
+    this.setupTabsScrolling();
+  }
+
+  setupTabsScrolling() {
+    const scrollTrack = this.document?.getElementById?.('tabs-scroll-track');
+    const btnLeft = this.document?.getElementById?.('scroll-tabs-left');
+    const btnRight = this.document?.getElementById?.('scroll-tabs-right');
+    if (!scrollTrack || !btnLeft || !btnRight) return;
+
+    const updateArrows = () => {
+      const scrollLeft = scrollTrack.scrollLeft || 0;
+      const scrollWidth = scrollTrack.scrollWidth || 0;
+      const clientWidth = scrollTrack.clientWidth || 0;
+      const canScroll = scrollWidth > clientWidth + 2;
+      const atStart = scrollLeft <= 2;
+      const atEnd = scrollLeft + clientWidth >= scrollWidth - 2;
+
+      if (!canScroll) {
+        btnLeft.classList?.remove?.('visible');
+        btnRight.classList?.remove?.('visible');
+        this.quickActions?.classList?.remove?.('has-overflow');
+      } else {
+        this.quickActions?.classList?.add?.('has-overflow');
+        if (!atStart) {
+          btnLeft.classList?.add?.('visible');
+        } else {
+          btnLeft.classList?.remove?.('visible');
+        }
+        if (!atEnd) {
+          btnRight.classList?.add?.('visible');
+        } else {
+          btnRight.classList?.remove?.('visible');
+        }
+      }
+    };
+
+    btnLeft.addEventListener?.('click', (e) => {
+      e.preventDefault?.();
+      if (typeof scrollTrack.scrollBy === 'function') {
+        scrollTrack.scrollBy({ left: -160, behavior: 'smooth' });
+      } else {
+        scrollTrack.scrollLeft = (scrollTrack.scrollLeft || 0) - 160;
+      }
+      setTimeout(updateArrows, 150);
+    });
+
+    btnRight.addEventListener?.('click', (e) => {
+      e.preventDefault?.();
+      if (typeof scrollTrack.scrollBy === 'function') {
+        scrollTrack.scrollBy({ left: 160, behavior: 'smooth' });
+      } else {
+        scrollTrack.scrollLeft = (scrollTrack.scrollLeft || 0) + 160;
+      }
+      setTimeout(updateArrows, 150);
+    });
+
+    scrollTrack.addEventListener?.('scroll', updateArrows, { passive: true });
+    scrollTrack.addEventListener?.('wheel', (e) => {
+      if ((scrollTrack.scrollWidth || 0) > (scrollTrack.clientWidth || 0) && Math.abs(e.deltaY || 0) > Math.abs(e.deltaX || 0)) {
+        scrollTrack.scrollLeft = (scrollTrack.scrollLeft || 0) + (e.deltaY || 0);
+        e.preventDefault?.();
+        updateArrows();
+      }
+    }, { passive: false });
+
+    if (this.window?.addEventListener) {
+      this.window.addEventListener('resize', updateArrows, { passive: true });
+    }
+    if (typeof ResizeObserver === 'function') {
+      try {
+        const observer = new ResizeObserver(updateArrows);
+        observer.observe(scrollTrack);
+      } catch (_) {}
+    }
+
+    updateArrows();
   }
 
   updateTimestamp() {

@@ -59,17 +59,21 @@
 
     <!-- Terminal Command Tabs at the bottom of the page -->
     <nav id="quick-actions" class="quick-actions" aria-label="Terminal command tabs">
-      <button type="button" class="chip-btn" data-command="whoami"><span class="btn-prompt-char" aria-hidden="true">❯</span>whoami</button>
-      <button type="button" class="chip-btn" data-command="ls -la"><span class="btn-prompt-char" aria-hidden="true">❯</span>ls -la</button>
-      <button type="button" class="chip-btn" data-command="projects"><span class="btn-prompt-char" aria-hidden="true">❯</span>projects</button>
-      <button type="button" class="chip-btn" data-command="skills"><span class="btn-prompt-char" aria-hidden="true">❯</span>skills</button>
-      <button type="button" class="chip-btn" data-command="experience"><span class="btn-prompt-char" aria-hidden="true">❯</span>experience</button>
-      <button type="button" class="chip-btn" data-command="education"><span class="btn-prompt-char" aria-hidden="true">❯</span>education</button>
-      <button type="button" class="chip-btn" data-command="contact"><span class="btn-prompt-char" aria-hidden="true">❯</span>contact</button>
-      <button type="button" class="chip-btn" data-command="linkedin"><span class="btn-prompt-char" aria-hidden="true">❯</span>linkedin</button>
-      <button type="button" class="chip-btn" data-command="resume"><span class="btn-prompt-char" aria-hidden="true">❯</span>resume</button>
-      <button type="button" class="chip-btn" data-command="help"><span class="btn-prompt-char" aria-hidden="true">❯</span>help</button>
-      <button type="button" class="chip-btn" data-command="clear"><span class="btn-prompt-char" aria-hidden="true">❯</span>clear</button>
+      <button type="button" class="tab-scroll-btn btn-scroll-left" id="scroll-tabs-left" aria-label="Scroll tabs left" tabindex="-1">‹</button>
+      <div class="tabs-scroll-track" id="tabs-scroll-track">
+        <button type="button" class="chip-btn" data-command="whoami"><span class="btn-prompt-char" aria-hidden="true">❯</span>whoami</button>
+        <button type="button" class="chip-btn" data-command="ls -la"><span class="btn-prompt-char" aria-hidden="true">❯</span>ls -la</button>
+        <button type="button" class="chip-btn" data-command="projects"><span class="btn-prompt-char" aria-hidden="true">❯</span>projects</button>
+        <button type="button" class="chip-btn" data-command="skills"><span class="btn-prompt-char" aria-hidden="true">❯</span>skills</button>
+        <button type="button" class="chip-btn" data-command="experience"><span class="btn-prompt-char" aria-hidden="true">❯</span>experience</button>
+        <button type="button" class="chip-btn" data-command="education"><span class="btn-prompt-char" aria-hidden="true">❯</span>education</button>
+        <button type="button" class="chip-btn" data-command="contact"><span class="btn-prompt-char" aria-hidden="true">❯</span>contact</button>
+        <button type="button" class="chip-btn" data-command="linkedin"><span class="btn-prompt-char" aria-hidden="true">❯</span>linkedin</button>
+        <button type="button" class="chip-btn" data-command="resume"><span class="btn-prompt-char" aria-hidden="true">❯</span>resume</button>
+        <button type="button" class="chip-btn" data-command="help"><span class="btn-prompt-char" aria-hidden="true">❯</span>help</button>
+        <button type="button" class="chip-btn" data-command="clear"><span class="btn-prompt-char" aria-hidden="true">❯</span>clear</button>
+      </div>
+      <button type="button" class="tab-scroll-btn btn-scroll-right" id="scroll-tabs-right" aria-label="Scroll tabs right" tabindex="-1">›</button>
     </nav>
   </main>
 

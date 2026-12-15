@@ -80,6 +80,9 @@ test('UI Structure: #quick-actions contains touch action chips', () => {
     const cmdPattern = new RegExp(`data-command=["']${cmd}[^"']*["']`, 'i');
     assert.match(html, cmdPattern, `quick-actions should contain button with command "${cmd}"`);
   }
+  assert.match(html, /id=["']scroll-tabs-left["']/i, 'must contain left scroll arrow');
+  assert.match(html, /id=["']scroll-tabs-right["']/i, 'must contain right scroll arrow');
+  assert.match(html, /id=["']tabs-scroll-track["']/i, 'must contain tabs scroll track');
 });
 
 test('UI Structure: public/style.css defines dark macOS theme, typography, and traffic light styles', () => {
