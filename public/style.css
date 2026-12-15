@@ -462,13 +462,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #16181f;
+  background-color: #212631;
   border: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   border-top: 2px solid transparent;
   border-radius: 0;
   padding: 0 16px;
-  color: #94a3b8;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 500;
@@ -481,21 +481,34 @@ body {
   outline: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
+  gap: 6px;
 }
 
 .chip-btn:first-child {
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chip-btn .btn-prompt-char {
+  color: var(--color-prompt-char); /* #4ade80 p10k green */
+  font-weight: 700;
+  font-size: 12px;
+  opacity: 0.95;
+  transition: transform var(--transition-fast);
 }
 
 .chip-btn:hover {
-  background-color: #1f232b;
-  border-top-color: var(--color-dir); /* cyan */
-  color: #f8fafc;
+  background-color: #2b3240;
+  border-top-color: var(--color-dir); /* cyan #38bdf8 */
+  color: #ffffff;
+}
+
+.chip-btn:hover .btn-prompt-char {
+  transform: translateX(2px);
 }
 
 .chip-btn:active,
 .chip-btn.active {
-  background-color: #262b35;
+  background-color: #323b4c;
   border-top-color: var(--color-prompt-char); /* p10k green */
   color: var(--color-prompt-char);
 }
@@ -503,7 +516,7 @@ body {
 .chip-btn:focus-visible {
   outline: none;
   border-top-color: var(--color-prompt-char);
-  background-color: #1f232b;
+  background-color: #2b3240;
 }
 
 /* --------------------------------------------------------------------------
