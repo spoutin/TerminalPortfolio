@@ -431,11 +431,11 @@ body {
    -------------------------------------------------------------------------- */
 .quick-actions {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-start;
   width: 100%;
-  height: 40px;
-  min-height: 40px;
+  height: 42px;
+  min-height: 42px;
   background-color: #12141a;
   border-top: 1px solid var(--border-window);
   overflow-x: auto;
@@ -443,12 +443,14 @@ body {
   white-space: nowrap;
   flex-shrink: 0;
   user-select: none;
-  padding: 0;
+  padding: 0 8px;
+  gap: 4px;
+  box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 780px) {
   .quick-actions {
     justify-content: center;
   }
@@ -462,61 +464,58 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #212631;
-  border: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: 2px solid transparent;
-  border-radius: 0;
-  padding: 0 16px;
-  color: #f8fafc;
+  background-color: #1e232d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  height: 28px;
+  padding: 0 9px;
+  color: #f1f5f9;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.2px;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
   outline: none;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
-  gap: 6px;
-}
-
-.chip-btn:first-child {
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 4px;
 }
 
 .chip-btn .btn-prompt-char {
   color: var(--color-prompt-char); /* #4ade80 p10k green */
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.95;
   transition: transform var(--transition-fast);
 }
 
 .chip-btn:hover {
-  background-color: #2b3240;
-  border-top-color: var(--color-dir); /* cyan #38bdf8 */
+  background-color: #28303e;
+  border-color: var(--color-dir); /* cyan #38bdf8 */
   color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
 }
 
 .chip-btn:hover .btn-prompt-char {
-  transform: translateX(2px);
+  transform: translateX(1px);
 }
 
 .chip-btn:active,
 .chip-btn.active {
-  background-color: #323b4c;
-  border-top-color: var(--color-prompt-char); /* p10k green */
+  background-color: #313c4e;
+  border-color: var(--color-prompt-char); /* p10k green */
   color: var(--color-prompt-char);
 }
 
 .chip-btn:focus-visible {
   outline: none;
-  border-top-color: var(--color-prompt-char);
-  background-color: #2b3240;
+  border-color: var(--color-prompt-char);
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.3);
 }
 
 /* --------------------------------------------------------------------------
@@ -578,8 +577,8 @@ body {
   }
 
   .chip-btn {
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   /* Prevent automatic iOS zoom on input focus while keeping crisp font */
@@ -612,7 +611,7 @@ body {
   }
 
   .chip-btn {
-    padding: 0 8px;
-    font-size: 11px;
+    padding: 0 6px;
+    font-size: 10.5px;
   }
 }
