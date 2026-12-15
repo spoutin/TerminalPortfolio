@@ -240,6 +240,45 @@ body {
   color: #7dd3fc;
 }
 
+/* Resume In-Line View & Download Bar */
+.resume-action-bar {
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.resume-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #1e2430;
+  color: #4ade80 !important;
+  border: 1px solid #4ade80;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.resume-download-btn:hover {
+  background-color: #4ade80;
+  color: #0d1117 !important;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
+  transform: translateY(-1px);
+}
+
+.resume-download-btn .dl-icon {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 /* --------------------------------------------------------------------------
    Powerlevel10k Lean 2-Line Prompt Styling
    -------------------------------------------------------------------------- */

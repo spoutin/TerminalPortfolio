@@ -271,6 +271,14 @@ export class TerminalCore {
           return { output: `cat: ${filename}: Is a directory`, error: true };
         }
 
+        if (cleanName === 'resume.pdf' || cleanName === 'resume') {
+          const downloadUrl = fileEntry.download || 'assets/resume.pdf';
+          return {
+            output: fileEntry.content || '',
+            action: { type: 'resume_view', payload: downloadUrl }
+          };
+        }
+
         if (fileEntry.download || cleanName.endsWith('.pdf')) {
           const downloadUrl = fileEntry.download || 'assets/resume.pdf';
           return {
@@ -301,11 +309,22 @@ export class TerminalCore {
         return { output: lines.join('\n').trimEnd() };
       }
 
-      case 'resume':
+      case 'resume': {
+        const fileEntry = this.data.files?.['resume.pdf'] || {};
+        const downloadUrl = fileEntry.download || 'assets/resume.pdf';
+        return {
+          output: fileEntry.content || '',
+          action: {
+            type: 'resume_view',
+            payload: downloadUrl
+          }
+        };
+      }
+
       case 'download': {
         const downloadUrl = this.data.files?.['resume.pdf']?.download || 'assets/resume.pdf';
         return {
-          output: `Opening resume (${downloadUrl})...`,
+          output: `Opening and downloading resume (${downloadUrl})...`,
           action: {
             type: 'download',
             payload: downloadUrl

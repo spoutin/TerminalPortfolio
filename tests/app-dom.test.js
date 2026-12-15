@@ -562,7 +562,31 @@ test('Ctrl+C cancels current input line and starts fresh prompt', () => {
   assert.equal(dom.promptChar.classList.contains('error'), true, 'Canceled command should set error status');
 });
 
-test('Action dispatcher triggers PDF download for resume and cat resume.pdf via anchor click only without window.open', () => {
+test('cat resume.pdf renders in-terminal resume view with interactive download button', () => {
+  const dom = createMockTerminalDOM();
+  let actionReceived = null;
+
+  const app = new TerminalApp({
+    ...dom,
+    document: dom.documentMock,
+    window: dom.windowMock,
+    data: portfolioData,
+    onAction: (action) => {
+      actionReceived = action;
+    }
+  });
+  app.init();
+
+  app.executeCommand('cat resume.pdf');
+  assert.equal(actionReceived?.type, 'resume_view');
+  assert.equal(actionReceived?.payload, 'assets/resume.pdf');
+  assert.match(dom.outputContainer.innerHTML, /ANDREW BLACK/, 'Should render resume text in output');
+  const dlBtn = dom.outputContainer.querySelector('.resume-download-btn');
+  assert.ok(dlBtn, 'Should render download buttons in output');
+  assert.equal(dlBtn.getAttribute('href'), 'assets/resume.pdf');
+});
+
+test('Action dispatcher triggers PDF download for download command via anchor click only without window.open', () => {
   const dom = createMockTerminalDOM();
   let windowOpenCalled = false;
   const createdAnchors = [];
@@ -597,27 +621,16 @@ test('Action dispatcher triggers PDF download for resume and cat resume.pdf via 
   });
   app.init();
 
-  app.executeCommand('resume');
-  assert.equal(actionPayload, 'assets/resume.pdf', 'resume command should dispatch download action');
+  app.executeCommand('download');
+  assert.equal(actionPayload, 'assets/resume.pdf', 'download command should dispatch download action');
   assert.equal(windowOpenCalled, false, 'window.open must NOT be called (prevents dual download triggers and popup blockers)');
   assert.equal(createdAnchors.length, 1, 'Should create 1 anchor element');
-  const firstAnchor = createdAnchors[0];
-  assert.equal(firstAnchor.element.getAttribute('href'), 'assets/resume.pdf');
-  assert.equal(firstAnchor.element.getAttribute('download'), 'resume.pdf');
-  assert.equal(firstAnchor.element.getAttribute('target'), '_blank');
-  assert.equal(firstAnchor.element.getAttribute('rel'), 'noopener noreferrer');
-  assert.equal(firstAnchor.getClicked(), true, 'Anchor click() should be triggered');
-
-  // Next command: cat resume.pdf
-  actionPayload = null;
-  windowOpenCalled = false;
-  app.executeCommand('cat resume.pdf');
-  assert.equal(actionPayload, 'assets/resume.pdf', 'cat resume.pdf should dispatch download action');
-  assert.equal(windowOpenCalled, false, 'window.open must NOT be called on cat resume.pdf');
-  assert.equal(createdAnchors.length, 2, 'Should create 2nd anchor element');
-  const secondAnchor = createdAnchors[1];
-  assert.equal(secondAnchor.element.getAttribute('href'), 'assets/resume.pdf');
-  assert.equal(secondAnchor.getClicked(), true, 'Second anchor click() should be triggered');
+  const anchor = createdAnchors[0];
+  assert.equal(anchor.element.getAttribute('href'), 'assets/resume.pdf');
+  assert.equal(anchor.element.getAttribute('download'), 'resume.pdf');
+  assert.equal(anchor.element.getAttribute('target'), '_blank');
+  assert.equal(anchor.element.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(anchor.getClicked(), true, 'Anchor click() should be triggered');
 });
 
 test('Action dispatcher triggers open_url for linkedin command', () => {

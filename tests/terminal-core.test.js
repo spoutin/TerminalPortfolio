@@ -121,17 +121,19 @@ test('cat command execution on text files', () => {
   assert.ok(eduText.includes('RCC College of Technology'));
 });
 
-test('cat resume.pdf triggers download action', () => {
+test('cat resume.pdf views resume and provides download action', () => {
   const core = new TerminalCore();
   const res = core.execute('cat resume.pdf');
 
   assert.ok(!res.error);
   assert.deepEqual(res.action, {
-    type: 'download',
+    type: 'resume_view',
     payload: 'assets/resume.pdf'
   });
   const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
-  assert.ok(text.toLowerCase().includes('resume'));
+  assert.ok(text.includes('ANDREW BLACK'));
+  assert.ok(text.includes('Senior DevOps Engineer'));
+  assert.ok(text.includes('Bell'));
 });
 
 test('Review Focus 3: cat error handling for missing files, directories, and missing operand', () => {
@@ -166,19 +168,24 @@ test('projects command and aliases (gh, github)', () => {
   }
 });
 
-test('resume command and alias download', () => {
+test('resume command views resume and download command triggers direct download', () => {
   const core = new TerminalCore();
 
-  for (const cmd of ['resume', 'download']) {
-    const res = core.execute(cmd);
-    assert.ok(!res.error);
-    assert.deepEqual(res.action, {
-      type: 'download',
-      payload: 'assets/resume.pdf'
-    });
-    const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
-    assert.ok(text.toLowerCase().includes('resume'));
-  }
+  const resResume = core.execute('resume');
+  assert.ok(!resResume.error);
+  assert.deepEqual(resResume.action, {
+    type: 'resume_view',
+    payload: 'assets/resume.pdf'
+  });
+  assert.ok(resResume.output.includes('ANDREW BLACK'));
+
+  const resDownload = core.execute('download');
+  assert.ok(!resDownload.error);
+  assert.deepEqual(resDownload.action, {
+    type: 'download',
+    payload: 'assets/resume.pdf'
+  });
+  assert.ok(resDownload.output.toLowerCase().includes('downloading'));
 });
 
 test('skills command execution', () => {
@@ -298,11 +305,11 @@ test('ls and cat path normalization with ./ and ~/', () => {
   // cat pdf with ./ and ~/
   const resPdfRel = core.execute('cat ./resume.pdf');
   assert.ok(!resPdfRel.error);
-  assert.deepEqual(resPdfRel.action, { type: 'download', payload: 'assets/resume.pdf' });
+  assert.deepEqual(resPdfRel.action, { type: 'resume_view', payload: 'assets/resume.pdf' });
 
   const resPdfHome = core.execute('cat ~/resume.pdf');
   assert.ok(!resPdfHome.error);
-  assert.deepEqual(resPdfHome.action, { type: 'download', payload: 'assets/resume.pdf' });
+  assert.deepEqual(resPdfHome.action, { type: 'resume_view', payload: 'assets/resume.pdf' });
 
   // cat dir with ./ and ~/
   const resCatDirRel = core.execute('cat ./projects');

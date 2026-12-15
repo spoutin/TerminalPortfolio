@@ -285,7 +285,8 @@ export class TerminalApp {
       promptInfo,
       commandText: trimmed,
       output: result?.output || '',
-      isError: Boolean(result?.error)
+      isError: Boolean(result?.error),
+      action: result?.action
     });
 
     // Handle any extra actions (e.g. download)
@@ -324,7 +325,7 @@ export class TerminalApp {
     this.scrollToBottom();
   }
 
-  appendExecutedCommandBlock({ promptInfo, commandText, output, isError }) {
+  appendExecutedCommandBlock({ promptInfo, commandText, output, isError, action }) {
     if (!this.outputContainer || !this.document) return;
 
     const block = this.document.createElement('div');
@@ -384,12 +385,38 @@ export class TerminalApp {
 
     // Output block
     if (output) {
+      const createDownloadBar = () => {
+        const bar = this.document.createElement('div');
+        bar.className = 'resume-action-bar';
+
+        const btn = this.document.createElement('a');
+        btn.className = 'resume-download-btn';
+        btn.setAttribute('href', action.payload);
+        btn.setAttribute('download', action.payload.split('/').pop() || 'AndrewResume.pdf');
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener noreferrer');
+        btn.innerHTML = '<span class="dl-icon" aria-hidden="true">⬇</span> Download AndrewResume.pdf';
+
+        bar.appendChild(btn);
+        return bar;
+      };
+
+      // If viewing resume, append interactive download button at top
+      if (action?.type === 'resume_view' && action.payload) {
+        block.appendChild(createDownloadBar());
+      }
+
       const outDiv = this.document.createElement('div');
       outDiv.className = isError
         ? 'output-block terminal-line text-error'
         : 'output-block terminal-line';
       outDiv.innerHTML = formatOutputHtml(output);
       block.appendChild(outDiv);
+
+      // And at bottom
+      if (action?.type === 'resume_view' && action.payload) {
+        block.appendChild(createDownloadBar());
+      }
     }
 
     this.outputContainer.appendChild(block);
