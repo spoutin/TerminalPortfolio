@@ -113,7 +113,7 @@ test('cat command execution on text files', () => {
   const resContact = core.execute('cat contact.txt');
   assert.ok(!resContact.error);
   const contactText = typeof resContact.output === 'string' ? resContact.output : JSON.stringify(resContact.output);
-  assert.ok(contactText.includes('ablack@spoutin.org'));
+  assert.ok(contactText.includes('andrew@black.is-a.dev'));
 
   const resEdu = core.execute('cat education.txt');
   assert.ok(!resEdu.error);
@@ -219,7 +219,7 @@ test('contact command and alias email', () => {
     const res = core.execute(cmd);
     assert.ok(!res.error);
     const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
-    assert.ok(text.includes('ablack@spoutin.org'));
+    assert.ok(text.includes('andrew@black.is-a.dev'));
     assert.ok(text.includes('https://github.com/spoutin'));
     assert.ok(text.includes('linkedin.com/in/andrew-black'));
     assert.ok(text.includes('Milton'));

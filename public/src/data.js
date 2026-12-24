@@ -4,7 +4,7 @@ export const portfolioData = {
     title: 'Principal Software Architect – FinOps-AI & Cloud Platforms',
     company: 'Bell',
     location: 'Milton, Ontario, Canada',
-    email: 'ablack@spoutin.org',
+    email: 'andrew@black.is-a.dev',
     github: 'https://github.com/spoutin',
     linkedin: 'https://www.linkedin.com/in/andrew-black-aa4964160/'
   },
@@ -28,7 +28,7 @@ export const portfolioData = {
         '================================================================================',
         'Role:     Principal Software Architect – FinOps-AI & Cloud Platforms @ Bell',
         'Location: Milton, Ontario, Canada',
-        'Email:    ablack@spoutin.org',
+        'Email:    andrew@black.is-a.dev',
         'GitHub:   https://github.com/spoutin',
         'LinkedIn: https://www.linkedin.com/in/andrew-black-aa4964160/',
         '',
@@ -236,7 +236,7 @@ export const portfolioData = {
         'CONTACT INFORMATION',
         '===================',
         'Name:     Andrew Black',
-        'Email:    ablack@spoutin.org',
+        'Email:    andrew@black.is-a.dev',
         'GitHub:   https://github.com/spoutin',
         'LinkedIn: https://www.linkedin.com/in/andrew-black-aa4964160/',
         'Location: Milton, Ontario, Canada'

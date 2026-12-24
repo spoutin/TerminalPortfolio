@@ -188,7 +188,7 @@ export class TerminalCore {
         const lines = [
           `${u.name || 'Andrew Black'} - ${u.title || 'Senior DevOps Engineer / DevOps Team Lead'}`,
           `Company: ${u.company || 'Bell'} | Location: ${u.location || 'Milton, Ontario, Canada'}`,
-          `Email: ${u.email || 'ablack@spoutin.org'} | GitHub: ${u.github || 'https://github.com/spoutin'}`,
+          `Email: ${u.email || 'andrew@black.is-a.dev'} | GitHub: ${u.github || 'https://github.com/spoutin'}`,
           '',
           this.data.bio || ''
         ].filter(Boolean).join('\n');
@@ -373,7 +373,7 @@ export class TerminalCore {
           'CONTACT INFORMATION',
           '===================',
           `Name:     ${u.name || 'Andrew Black'}`,
-          `Email:    ${u.email || 'ablack@spoutin.org'}`,
+          `Email:    ${u.email || 'andrew@black.is-a.dev'}`,
           `GitHub:   ${u.github || 'https://github.com/spoutin'}`,
           `LinkedIn: ${u.linkedin || 'https://www.linkedin.com/in/andrew-black-aa4964160/'}`,
           `Location: ${u.location || 'Milton, Ontario, Canada'}`
