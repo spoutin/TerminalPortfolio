@@ -52,7 +52,7 @@ test('whoami command execution', () => {
   assert.ok(!res.error, 'whoami should succeed without error');
   const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
   assert.ok(text.includes('Andrew Black'), 'whoami output should include user name');
-  assert.ok(text.includes('DevOps'), 'whoami output should include role/title');
+  assert.ok(text.includes('Architect'), 'whoami output should include role/title');
   assert.ok(text.includes('Bell'), 'whoami output should include company');
 });
 
@@ -194,8 +194,8 @@ test('skills command execution', () => {
 
   assert.ok(!res.error);
   const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
-  assert.ok(text.includes('Cloud & Platforms'));
-  assert.ok(text.includes('CI/CD & GitOps'));
+  assert.ok(text.includes('Platform & Cloud'));
+  assert.ok(text.includes('IaC, GitOps & Orchestration'));
   assert.ok(text.includes('Kubernetes'));
   assert.ok(text.includes('HashiCorp Vault'));
 });
@@ -206,6 +206,7 @@ test('experience command execution', () => {
 
   assert.ok(!res.error);
   const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
+  assert.ok(text.includes('Principal Software Architect'));
   assert.ok(text.includes('Senior DevOps Engineer'));
   assert.ok(text.includes('Bell'));
   assert.ok(text.includes('Senior Manager'));
@@ -244,7 +245,7 @@ test('education command execution', () => {
   assert.ok(!res.error);
   const text = typeof res.output === 'string' ? res.output : JSON.stringify(res.output);
   assert.ok(text.includes('RCC College of Technology'));
-  assert.ok(text.includes('Georgetown District High School'));
+  assert.ok(text.includes('Electronics Engineering Technologist Diploma'));
 });
 
 test('help command execution', () => {

@@ -329,7 +329,7 @@ test('TerminalApp initialization auto-renders Option 1 welcome banner and whoami
 
   // Verify auto-executed whoami
   assert.match(output, /Andrew Black/i, 'Output should contain Andrew Black from whoami');
-  assert.match(output, /Senior DevOps Engineer/i, 'Output should contain role title');
+  assert.match(output, /Principal Software Architect/i, 'Output should contain role title');
   assert.match(output, /whoami/i, 'Output should show whoami command line');
 
   assert.equal(dom.cliInput.focused, true, 'cli-input should be focused on init');

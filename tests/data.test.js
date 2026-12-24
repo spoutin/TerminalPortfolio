@@ -9,7 +9,7 @@ test('portfolioData structure and basic fields', () => {
   // User details
   assert.ok(portfolioData.user, 'user must be defined');
   assert.equal(portfolioData.user.name, 'Andrew Black');
-  assert.ok(portfolioData.user.title.includes('DevOps'));
+  assert.ok(portfolioData.user.title.includes('Architect'));
   assert.equal(portfolioData.user.company, 'Bell');
   assert.ok(portfolioData.user.location.includes('Milton'));
   assert.equal(portfolioData.user.email, 'ablack@spoutin.org');
@@ -107,7 +107,7 @@ test('portfolioData skills categories', () => {
   const allSkills = Object.values(skills).flat();
   assert.ok(allSkills.includes('Kubernetes') || allSkills.includes('OpenShift'));
   assert.ok(allSkills.includes('Docker'));
-  assert.ok(allSkills.includes('Golang'));
+  assert.ok(allSkills.includes('Go') || allSkills.includes('Golang'));
   assert.ok(allSkills.includes('Python'));
   assert.ok(allSkills.includes('HashiCorp Vault') || allSkills.includes('Vault'));
 });
